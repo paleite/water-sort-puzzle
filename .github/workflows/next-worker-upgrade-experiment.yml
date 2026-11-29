@@ -1,0 +1,62 @@
+name: Resolve and validate Next worker upgrade
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: github.head_ref == 'fix/next-worker-bootstrap-upgrade'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - run: corepack enable
+      - run: pnpm update next@16.4.6 eslint-config-next@16.4.6 @next/eslint-plugin-next@16.4.6
+      - name: Publish generated dependency changes
+        run: git diff -- package.json pnpm-lock.yaml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-worker-upgrade-lockfile
+          path: |
+            package.json
+            pnpm-lock.yaml
+          if-no-files-found: error
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:unit
+  browser:
+    if: github.head_ref == 'fix/next-worker-bootstrap-upgrade'
+    needs: resolve
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        base_path: ["", "/water-sort-puzzle"]
+        browser: [chromium, webkit]
+    env:
+      NEXT_PUBLIC_BASE_PATH: ${{ matrix.base_path }}
+      OFFLINE_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - run: corepack enable
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-worker-upgrade-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Install isolated browser test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/water-sort-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/water-sort-browser/node_modules/.bin/playwright" install --with-deps "$OFFLINE_BROWSER"
+      - name: Exercise upgraded production export
+        run: PLAYWRIGHT_PACKAGE="$RUNNER_TEMP/water-sort-browser/node_modules/playwright" node scripts/offline/test-browser.mjs

@@ -263,7 +263,7 @@ function GameRuntime({
   ]);
 
   return (
-    <main className={styles.gameShell} style={{ background: background.css }} data-vial-skin={vialSkinId} data-palette={paletteId} data-background={backgroundId}>
+    <main className={styles.gameShell} style={{ background: background.css }} data-vial-skin={vialSkinId} data-palette={paletteId} data-background={backgroundId} data-hint-status={hints.state.status} data-hint-source={hints.state.status === "showing" ? hints.state.move.sourceVialIndex : undefined} data-hint-destination={hints.state.status === "showing" ? hints.state.move.destinationVialIndex : undefined}>
       <GameHud
         levelId={level.id}
         moveCount={game.context.history.length}
