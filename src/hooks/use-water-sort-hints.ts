@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
+
 import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
 import type { Board, Move } from "@/lib/water-sort/domain/types";
 import {
@@ -70,10 +72,21 @@ export function useWaterSortHints(board: Board, capacity: number) {
 
     cancel();
     const requestId = ++requestIdRef.current;
-    const worker = new Worker(
-      new URL("../lib/water-sort/hints/hint-worker.ts", import.meta.url),
-      {type: "module"},
-    );
+    const startedAt = performance.now();
+    let worker: Worker;
+    const reportFailure = (stage: string, error: unknown) => {
+      reportRuntimeError(`Hint: ${stage} (${Math.round(performance.now() - startedAt)} ms)`, error);
+    };
+    try {
+      worker = new Worker(
+        new URL("../lib/water-sort/hints/hint-worker.ts", import.meta.url),
+        {type: "module"},
+      );
+    } catch (error) {
+      reportFailure("worker startup failed", error);
+      setState({status: "error"});
+      return;
+    }
     workerRef.current = worker;
     setState({status: "searching", slow: false});
     slowTimerRef.current = setTimeout(() => {
@@ -107,16 +120,24 @@ export function useWaterSortHints(board: Board, capacity: number) {
       const move = resolvedNextKey === undefined
         ? null
         : resolveHintMove(board, capacity, resolvedNextKey);
-      setState(move === null ? {status: "error"} : {status: "showing", move});
+      if (move === null) {
+        reportFailure("invalid solution", "Solver returned no legal next move.");
+        setState({status: "error"});
+      } else {
+        setState({status: "showing", move});
+      }
     };
 
-    worker.onerror = () => {
+    const fail = (stage: string, error: unknown) => {
       if (requestIdRef.current !== requestId) return;
       clearSlowTimer();
       worker.terminate();
       workerRef.current = null;
+      reportFailure(stage, error);
       setState({status: "error"});
     };
+    worker.onerror = (event) => fail("worker execution or loading failed", event.message || "Browser did not expose the worker error.");
+    worker.onmessageerror = () => fail("worker response could not be decoded", "Invalid worker message.");
 
     const request: HintWorkerRequest = {
       requestId,
@@ -124,7 +145,11 @@ export function useWaterSortHints(board: Board, capacity: number) {
       capacity,
       knownPolicyKeys: [...knowledgeRef.current.policy.keys()],
     };
-    worker.postMessage(request);
+    try {
+      worker.postMessage(request);
+    } catch (error) {
+      fail("worker request failed", error);
+    }
   }, [board, cancel, capacity, clearSlowTimer]);
 
   const dismiss = useCallback(() => setState({status: "idle"}), []);

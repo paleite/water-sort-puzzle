@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppNavigation } from "@/components/app/app-navigation";
+import { RuntimeErrors } from "@/components/app/runtime-errors";
 import { OfflineStatus } from "@/components/app/offline-status";
 import { HomeScreen } from "@/components/home/home-screen";
 import { LevelSelect } from "@/components/level-select/level-select";
@@ -31,6 +32,7 @@ export default function Artifact() {
 
   return (
     <AppNavigation.Provider value={navigate}>
+      <RuntimeErrors />
       {destination.kind === "home" && <HomeScreen />}
       {destination.kind === "home" && <OfflineStatus />}
       {destination.kind === "levels" && <LevelSelect levels={LEVEL_INDEX} />}
