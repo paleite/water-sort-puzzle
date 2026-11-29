@@ -1,4 +1,4 @@
-/* global document, fetch, localStorage, performance, process, console, URL */
+/* global document, fetch, localStorage, navigator, performance, process, console, URL */
 
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -83,6 +83,22 @@ async function chooseLevel(page, levelId) {
   await waitForLevel(page, levelId);
 }
 
+async function assertHintWorks(page, label) {
+  const board = (await progress(page)).savedGame.board;
+  const main = page.locator("main");
+  await page.getByRole("button", { name: "Hint", exact: true }).click();
+  await main.and(page.locator('[data-hint-status="showing"]')).waitFor({ timeout: 60_000 });
+  const source = Number(await main.getAttribute("data-hint-source"));
+  const destination = Number(await main.getAttribute("data-hint-destination"));
+  assert.ok(Number.isInteger(source) && Number.isInteger(destination));
+  assert.notEqual(source, destination, label);
+  assert.ok(board[source]?.length > 0, label);
+  assert.ok(board[destination] !== undefined && board[destination].length < 4, label);
+  assert.ok(board[destination].length === 0 || board[source].at(-1) === board[destination].at(-1), label);
+  assert.deepEqual((await progress(page)).savedGame.board, board, label);
+  assert.equal(await page.getByRole("alert").filter({ hasText: /Hint:|Missing worker bootstrap config/ }).count(), 0, label);
+}
+
 function nearCompletion(board, capacity) {
   const counts = new Map();
   for (const color of board.flat()) counts.set(color, (counts.get(color) ?? 0) + 1);
@@ -125,6 +141,19 @@ function observePage(page, browserName) {
 async function exercise(browserType) {
   const browser = await browserType.launch();
   try {
+    // A fresh context with registration disabled isolates the normal network path.
+    const freshContext = await browser.newContext({ viewport: { width: 900, height: 900 } });
+    try {
+      await freshContext.route("**/sw.js", (route) => route.abort());
+      const freshPage = await freshContext.newPage();
+      observePage(freshPage, browserType.name());
+      await freshPage.goto(root + "?level=614");
+      await waitForLevel(freshPage, "614");
+      assert.equal(await freshPage.evaluate(() => navigator.serviceWorker.controller), null);
+      await assertHintWorks(freshPage, "fresh online hint");
+    } finally {
+      await freshContext.close();
+    }
     const context = await browser.newContext({ serviceWorkers: "allow", viewport: { width: 900, height: 900 } });
     try {
       let page = await context.newPage();
@@ -168,6 +197,15 @@ async function exercise(browserType) {
       await page.setViewportSize({ width: 900, height: 900 });
       await page.locator('[data-home-hero][data-phase="pouring"]').waitFor();
 
+      // Exercise the reported level with an installed, controlling service worker.
+      await page.goto(root + "?level=614");
+      await waitForLevel(page, "614");
+      assert.ok(await page.evaluate(() => navigator.serviceWorker.controller !== null));
+      await assertHintWorks(page, "controlled online hint");
+      await page.goto(root);
+      await page.getByText("Ready to play offline", { exact: true }).waitFor({ timeout: 120_000 });
+      await page.locator('[data-home-hero][data-phase="pouring"]').waitFor();
+
       // Fail the origin itself for both engines. WebKit's offline emulation can
       // reject even responses synthesized by an active service worker.
       originUnavailable = true;
@@ -194,6 +232,10 @@ async function exercise(browserType) {
       await page.locator('[data-home-hero][data-phase="settled"]').waitFor();
       await page.locator(`a[href="${basePath}/?view=levels"]`).click();
       assert.equal(await homeCanvas.count(), 0);
+      await chooseLevel(page, "614");
+      assert.ok(await page.evaluate(() => navigator.serviceWorker.controller !== null));
+      await assertHintWorks(page, "controlled offline hint");
+      await page.getByRole("link", { name: "Choose level" }).click();
       await chooseLevel(page, "001");
       assert.equal(await page.locator("main").getAttribute("data-vial-skin"), "classic");
       assert.equal(await page.locator("main").getAttribute("data-palette"), "reoptimized_cue_balanced");
