@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
+
 import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
 import type { Board } from "@/lib/water-sort/domain/types";
 import { createRunLayoutKey, shouldSearchForExhaustion } from "@/lib/water-sort/deadlock/functional-exhaustion";
@@ -95,6 +97,7 @@ export function useFunctionalExhaustion({
       } catch (error) {
         retryNotBeforeRef.current = Date.now() + FAILURE_RETRY_COOLDOWN_MILLISECONDS;
         debugExhaustion("worker-construction-failed", error);
+        reportRuntimeError("Deadlock detection: worker startup failed", error);
         return; // Detection must never block gameplay.
       }
 
@@ -116,6 +119,10 @@ export function useFunctionalExhaustion({
           retryNotBeforeRef.current = Date.now() + FAILURE_RETRY_COOLDOWN_MILLISECONDS;
         }
         debugExhaustion(reason, detail);
+        // A bounded background search timing out is expected; report actual worker failures.
+        if (requestId === requestIdRef.current && reason !== "search-watchdog-timeout") {
+          reportRuntimeError(`Deadlock detection: ${reason}`, detail ?? reason);
+        }
         stop();
       };
 

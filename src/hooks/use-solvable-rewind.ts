@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
+
 import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
 import type { AppliedTurn, Board } from "@/lib/water-sort/domain/types";
 import { mergeHintPath, type SolvabilityKnowledge } from "@/lib/water-sort/hints/hint-policy";
@@ -60,7 +62,8 @@ export function useSolvableRewind({
         new URL("../lib/water-sort/recovery/rewind-worker.ts", import.meta.url),
         {type: "module"},
       );
-    } catch {
+    } catch (error) {
+      reportRuntimeError("Recovery: worker startup failed", error);
       setStatus("unavailable");
       return;
     }
@@ -69,9 +72,10 @@ export function useSolvableRewind({
     workerRef.current = worker;
     setStatus("searching");
 
-    const fail = () => {
+    const fail = (stage: string, error: unknown) => {
       if (requestId !== requestIdRef.current) return;
       terminate();
+      reportRuntimeError(`Recovery: ${stage}`, error);
       setStatus("unavailable");
     };
 
@@ -90,9 +94,9 @@ export function useSolvableRewind({
       setStatus("idle");
       onRewind(result.historyIndex);
     };
-    worker.onerror = fail;
-    worker.onmessageerror = fail;
-    watchdogRef.current = setTimeout(fail, SEARCH_WATCHDOG_MILLISECONDS);
+    worker.onerror = (event) => fail("worker error", event.message || "Browser did not expose the worker error.");
+    worker.onmessageerror = () => fail("worker message error", "Invalid worker message.");
+    watchdogRef.current = setTimeout(() => fail("search timeout", "Recovery did not respond within 15 seconds."), SEARCH_WATCHDOG_MILLISECONDS);
 
     const request: RewindWorkerRequest = {
       requestId,
@@ -103,8 +107,8 @@ export function useSolvableRewind({
     };
     try {
       worker.postMessage(request);
-    } catch {
-      fail();
+    } catch (error) {
+      fail("worker request failed", error);
     }
   }, [capacity, history, knowledge, onRewind, status, terminate]);
 
