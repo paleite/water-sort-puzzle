@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@11.21.0",
   "scripts": {
-    "build": "next build && tsx scripts/offline/build-offline.ts",
+    "build": "next build --webpack && tsx scripts/offline/build-offline.ts",
     "dev": "next dev --turbopack",
     "format": "prettier --write --ignore-unknown .",
     "lint": "eslint --cache src scripts",
