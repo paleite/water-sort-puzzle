@@ -7,7 +7,7 @@ import { extname, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 
 const loadPackage = createRequire(import.meta.url);
-const { chromium, webkit } = loadPackage(process.env.PLAYWRIGHT_PACKAGE ?? "playwright");
+const { chromium, firefox, webkit } = loadPackage(process.env.PLAYWRIGHT_PACKAGE ?? "playwright");
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const output = resolve("out");
 const mimeTypes = {
@@ -99,6 +99,54 @@ async function assertHintWorks(page, label) {
   assert.equal(await page.getByRole("alert").filter({ hasText: /Hint:|Missing worker bootstrap config/ }).count(), 0, label);
 }
 
+// A legal one-unit coral pour (vial 3 -> vial 1) enters the four-color
+// reversible loop from functional-exhaustion.test.ts. Its predecessor is
+// solvable; the loop still has legal moves, so only the worker can detect it.
+async function assertDeadlockAndRewindWork(page, label) {
+  const previousBoard = [
+    ["sky", "coral"],
+    ["emerald", "coral", "coral"],
+    ["lemon", "sky", "sky", "coral"],
+    ["lemon", "emerald", "emerald"],
+    ["sky", "emerald", "lemon", "lemon"],
+  ];
+  const deadlockBoard = previousBoard.map((vial) => [...vial]);
+  deadlockBoard[0].push(deadlockBoard[2].pop());
+  const workerErrors = [];
+  const onPageError = (error) => workerErrors.push(error.message);
+  page.on("pageerror", onPageError);
+  try {
+    await page.evaluate(({ key, board }) => {
+      localStorage.setItem(key, JSON.stringify({
+        version: 1, currentLevelId: "001", completedLevelIds: [],
+        savedGame: { levelId: "001", board, history: [] },
+      }));
+    }, { key: storageKey, board: previousBoard });
+    await page.goto(root + "?level=001");
+    await waitForLevel(page, "001");
+    assert.deepEqual((await progress(page)).savedGame.board, previousBoard, label);
+    await page.getByRole("button", { name: /^Vial 3,/ }).click();
+    await page.getByRole("button", { name: /^Vial 1,/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("heading", { name: "No meaningful moves left" }).waitFor({ timeout: 15_000 });
+    const deadlock = (await progress(page)).savedGame;
+    assert.deepEqual(deadlock.board, deadlockBoard, label);
+    assert.equal(deadlock.history.length, 1, label);
+
+    await dialog.getByRole("button", { name: "Back to last solvable position" }).click();
+    await dialog.waitFor({ state: "hidden", timeout: 20_000 });
+    await page.waitForFunction(({ key, board }) => {
+      const saved = JSON.parse(localStorage.getItem(key) ?? "null")?.savedGame;
+      return saved?.history.length === 0 && JSON.stringify(saved.board) === JSON.stringify(board);
+    }, { key: storageKey, board: previousBoard });
+    assert.deepEqual((await progress(page)).savedGame.board, previousBoard, label);
+    assert.equal(await page.getByRole("alert").filter({ hasText: /Deadlock detection:|Recovery:|Missing worker bootstrap config/ }).count(), 0, label);
+    assert.deepEqual(workerErrors, [], label);
+  } finally {
+    page.off("pageerror", onPageError);
+  }
+}
+
 function nearCompletion(board, capacity) {
   const counts = new Map();
   for (const color of board.flat()) counts.set(color, (counts.get(color) ?? 0) + 1);
@@ -151,6 +199,7 @@ async function exercise(browserType) {
       await waitForLevel(freshPage, "614");
       assert.equal(await freshPage.evaluate(() => navigator.serviceWorker.controller), null);
       await assertHintWorks(freshPage, "fresh online hint");
+      await assertDeadlockAndRewindWork(freshPage, "fresh online recovery");
     } finally {
       await freshContext.close();
     }
@@ -202,6 +251,7 @@ async function exercise(browserType) {
       await waitForLevel(page, "614");
       assert.ok(await page.evaluate(() => navigator.serviceWorker.controller !== null));
       await assertHintWorks(page, "controlled online hint");
+      await assertDeadlockAndRewindWork(page, "controlled online recovery");
       await page.goto(root);
       await page.getByText("Ready to play offline", { exact: true }).waitFor({ timeout: 120_000 });
       await page.locator('[data-home-hero][data-phase="pouring"]').waitFor();
@@ -219,8 +269,8 @@ async function exercise(browserType) {
         }
       });
       assert.ok(probeFailed, "uncached network probe must fail");
-      // On WebKit the origin must have refused the probe, not returned a 404.
-      if (browserType.name() === "webkit") {
+      // Without offline emulation the origin must have refused the probe, not returned a 404.
+      if (browserType.name() !== "chromium") {
         assert.ok(blocked.includes(`${basePath}/offline-network-probe`));
       }
       const beforeOffline = hits.length;
@@ -292,10 +342,11 @@ async function exercise(browserType) {
       await page.goto(root + "game/650");
       await waitForLevel(page, "650");
       assert.equal(new URL(page.url()).searchParams.get("level"), "650");
-      assertNoApplicationRequests(beforeOffline, "offline navigation");
+      await assertDeadlockAndRewindWork(page, "controlled offline recovery");
+      assertNoApplicationRequests(beforeOffline, "offline navigation and recovery");
       console.log(`Blocked origin requests: ${JSON.stringify(blocked)}`);
       await context.setOffline(false);
-      console.log(`${browserType.name()} passed offline navigation, progress, reload and deep link checks.`);
+      console.log(`${browserType.name()} passed solver worker, offline navigation, progress, reload and deep link checks.`);
     } finally {
       await context.close();
       originUnavailable = false;
@@ -308,7 +359,7 @@ async function exercise(browserType) {
 
 try {
   const browserName = process.env.OFFLINE_BROWSER;
-  const browsers = { chromium, webkit };
+  const browsers = { chromium, firefox, webkit };
   if (browserName === undefined) {
     for (const browserType of Object.values(browsers)) await exercise(browserType);
   } else {

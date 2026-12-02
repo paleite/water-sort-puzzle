@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         base_path: ["", "/water-sort-puzzle"]
-        browser: [chromium, webkit]
+        browser: [chromium, webkit, firefox]
     env:
       NEXT_PUBLIC_BASE_PATH: ${{ matrix.base_path }}
       OFFLINE_BROWSER: ${{ matrix.browser }}
