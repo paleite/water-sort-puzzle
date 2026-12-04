@@ -19,20 +19,13 @@ function hash(content: Buffer | string): string {
 }
 
 // Cache every emitted static chunk, including fonts and lazy solver workers.
-// Public artwork is explicitly limited to the assets used by all vial skins.
+// Public artwork is explicitly limited to assets used by the Classic vials.
 const files = [
   "index.html",
   "manifest.webmanifest",
   "offline-icon-192.png",
   "offline-icon-512.png",
-  "vials/mad-alchemist.svg",
   "vials/classic.svg",
-  "potions/compact/vial/glass_front.png",
-  "potions/compact/vial/glass_back.png",
-  ...["cork", "wax", "crystal", "orb", "moon"].flatMap((name) => [
-    `potions/compact/toppers/${name}.png`,
-    `potions/stoppers/${name}.svg`,
-  ]),
   ...listFiles("_next/static"),
 ].sort();
 

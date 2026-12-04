@@ -24,13 +24,6 @@ import {
   type GameBackgroundId,
 } from "@/lib/water-sort/presentation/backgrounds";
 import {
-  DEFAULT_VIAL_SKIN_ID,
-  VIAL_SKIN_STORAGE_KEY,
-  getNextVialSkinId,
-  getVialSkin,
-  type VialSkinId,
-} from "@/lib/water-sort/presentation/vial-skins";
-import {
   applyLiquidPalette,
   DEFAULT_LIQUID_PALETTE_ID,
   getAdjacentPaletteId,
@@ -113,7 +106,6 @@ function GameRuntime({
   const [paletteId, setPaletteId] = useState<LiquidPaletteId>(
     DEFAULT_LIQUID_PALETTE_ID,
   );
-  const [vialSkinId, setVialSkinId] = useState<VialSkinId>(DEFAULT_VIAL_SKIN_ID);
   const [backgroundId, setBackgroundId] = useState<GameBackgroundId>(
     DEFAULT_GAME_BACKGROUND_ID,
   );
@@ -180,17 +172,6 @@ function GameRuntime({
     [announceAppearance, forceBoardRender, paletteId],
   );
 
-  const cycleVialSkin = useCallback((): void => {
-    const nextVialSkinId = getNextVialSkinId(vialSkinId);
-    setVialSkinId(nextVialSkinId);
-    try {
-      window.localStorage.setItem(VIAL_SKIN_STORAGE_KEY, nextVialSkinId);
-    } catch {
-      // Persistence is optional when storage is unavailable.
-    }
-    announceAppearance(`Vials: ${getVialSkin(nextVialSkinId).name}`);
-  }, [announceAppearance, vialSkinId]);
-
   const cycleBackground = useCallback((): void => {
     const nextBackgroundId = getNextGameBackgroundId(backgroundId);
     const nextBackground = getGameBackground(nextBackgroundId);
@@ -210,7 +191,6 @@ function GameRuntime({
     applyLiquidPalette(appearance.paletteId);
     setPaletteId(appearance.paletteId);
     setBackgroundId(appearance.backgroundId);
-    setVialSkinId(appearance.vialSkinId);
 
     forceBoardRender();
 
@@ -263,7 +243,7 @@ function GameRuntime({
   ]);
 
   return (
-    <main className={styles.gameShell} style={{ background: background.css }} data-vial-skin={vialSkinId} data-palette={paletteId} data-background={backgroundId} data-hint-status={hints.state.status} data-hint-source={hints.state.status === "showing" ? hints.state.move.sourceVialIndex : undefined} data-hint-destination={hints.state.status === "showing" ? hints.state.move.destinationVialIndex : undefined}>
+    <main className={styles.gameShell} style={{ background: background.css }} data-vial-skin="classic" data-palette={paletteId} data-background={backgroundId} data-hint-status={hints.state.status} data-hint-source={hints.state.status === "showing" ? hints.state.move.sourceVialIndex : undefined} data-hint-destination={hints.state.status === "showing" ? hints.state.move.destinationVialIndex : undefined}>
       <GameHud
         levelId={level.id}
         moveCount={game.context.history.length}
@@ -274,7 +254,6 @@ function GameRuntime({
         onPreviousPalette={() => cyclePalette(-1)}
         onNextPalette={() => cyclePalette(1)}
         onCycleBackground={cycleBackground}
-        onCycleVialSkin={cycleVialSkin}
         onHint={hints.requestHint}
         onCancelHint={hints.cancel}
         hintSearching={hints.state.status === "searching"}
@@ -302,7 +281,6 @@ function GameRuntime({
         board={game.context.board}
         capacity={level.capacity}
         phase={game.phase}
-        vialSkinId={vialSkinId}
         selectedSourceVialIndex={game.context.selectedSourceVialIndex}
         activePresentations={game.context.activePresentations}
         activeUndo={game.context.activeUndo}

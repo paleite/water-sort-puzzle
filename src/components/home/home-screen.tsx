@@ -33,7 +33,7 @@ export function HomeScreen() {
     <main className={styles.home} style={{ background: getGameBackground(appearance.backgroundId).css }} data-background={appearance.backgroundId}>
       <div className={styles.homePanel}>
         <h1 className={styles.homeTitle}>Water<br />Sort</h1>
-        <HomeHero paletteId={appearance.paletteId} vialSkinId={appearance.vialSkinId} />
+        <HomeHero paletteId={appearance.paletteId} />
         <div className={styles.homeActions}>
           {continueLevelId !== null && (
             <AppLink destination={{ kind: "game", levelId: continueLevelId }} replace>
