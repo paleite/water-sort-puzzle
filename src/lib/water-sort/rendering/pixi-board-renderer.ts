@@ -244,7 +244,9 @@ export class PixiBoardRenderer {
     this.initializationState = "initializing";
 
     await this.app.init({
-      preference: "webgl",
+      // The liquid mesh uses GLSL; Pixi's Canvas fallback has no mesh pipe.
+      preference: ["webgl"],
+      failIfMajorPerformanceCaveat: false,
       antialias: true,
       autoDensity: true,
       resolution: Math.min(window.devicePixelRatio || 1, 3),

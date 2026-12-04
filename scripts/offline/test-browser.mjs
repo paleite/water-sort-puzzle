@@ -24,6 +24,7 @@ const mimeTypes = {
 };
 const hits = [];
 let originUnavailable = false;
+let serviceWorkerRegistrationUnavailable = false;
 const blocked = [];
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
@@ -32,6 +33,10 @@ const server = createServer(async (request, response) => {
     blocked.push(url.pathname);
     // No HTTP response can be served, even to a service worker's own fetch.
     request.socket.destroy();
+    return;
+  }
+  if (serviceWorkerRegistrationUnavailable && url.pathname === `${basePath}/sw.js`) {
+    response.writeHead(503, { "Cache-Control": "no-store" }).end();
     return;
   }
   if (!url.pathname.startsWith(`${basePath}/`)) {
@@ -187,21 +192,29 @@ function observePage(page, browserName) {
 }
 
 async function exercise(browserType) {
-  const browser = await browserType.launch();
+  // Firefox's headless Linux backend can reject software WebGL. CI provides
+  // a virtual X display so Firefox exercises the real shader renderer.
+  const browser = await browserType.launch(
+    browserType.name() === "firefox" && process.env.OFFLINE_FIREFOX_HEADED === "1"
+      ? { headless: false, firefoxUserPrefs: { "webgl.force-enabled": true } }
+      : {},
+  );
   try {
     // A fresh context with registration disabled isolates the normal network path.
     const freshContext = await browser.newContext({ viewport: { width: 900, height: 900 } });
+    serviceWorkerRegistrationUnavailable = true;
     try {
-      await freshContext.route("**/sw.js", (route) => route.abort());
       const freshPage = await freshContext.newPage();
       observePage(freshPage, browserType.name());
       await freshPage.goto(root + "?level=614");
       await waitForLevel(freshPage, "614");
-      assert.equal(await freshPage.evaluate(() => navigator.serviceWorker.controller), null);
+      assert.equal(await freshPage.evaluate(() => navigator.serviceWorker.controller === null), true);
+      assert.equal(await freshPage.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
       await assertHintWorks(freshPage, "fresh online hint");
       await assertDeadlockAndRewindWork(freshPage, "fresh online recovery");
     } finally {
       await freshContext.close();
+      serviceWorkerRegistrationUnavailable = false;
     }
     const context = await browser.newContext({ serviceWorkers: "allow", viewport: { width: 900, height: 900 } });
     try {
@@ -324,10 +337,10 @@ async function exercise(browserType) {
       assert.equal(await page.evaluate(() => performance.timeOrigin), documentBeforeNext);
       assert.ok((await progress(page)).completedLevelIds.includes("001"));
 
-      // Exercise the cached alternate artwork and far end of the installed catalog.
-      for (let index = 0; index < 3; index++) {
-        await page.getByRole("button", { name: "Change vial style" }).click();
-      }
+      // Classic is the only remaining vial style; verify the retired control is absent
+      // and the far end of the installed catalog remains playable offline.
+      assert.equal(await page.getByRole("button", { name: "Change vial style" }).count(), 0);
+      assert.equal(await page.locator("main").getAttribute("data-vial-skin"), "classic");
       await page.getByRole("link", { name: "Choose level" }).click();
       await chooseLevel(page, "650");
       await page.goBack();
