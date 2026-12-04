@@ -25,13 +25,7 @@ import {
   VIAL_VIEWBOX_HEIGHT,
   VIAL_VIEWBOX_WIDTH,
 } from "../presentation/vial-geometry";
-import {
-  DEFAULT_VIAL_SKIN,
-  MAD_ALCHEMIST_VIAL_SKIN,
-  DEFAULT_VIAL_SKIN_ID,
-  getVialSkin,
-  type VialSkinId,
-} from "../presentation/vial-skins";
+import {DEFAULT_VIAL_SKIN} from "../presentation/vial-skins";
 import {advanceGelSettling, createGelSettlingState, type GelSettlingState} from "./gel-settling";
 import {getStreamGlitterFlecks} from "./glitter-effects";
 import {calculateLiquidProjectionGeometry, DEFAULT_LIQUID_PROJECTION_POLYGON} from "./liquid-projection";
@@ -50,17 +44,8 @@ interface VialVisual {
   uniforms: UniformGroup;
   debug: Graphics;
   sparkles: readonly Graphics[];
-  artwork: Sprite;
-  glassBackground: Sprite;
-  stopper: Sprite;
   gelState: GelSettlingState;
   gelReceiving: boolean;
-}
-
-interface VialArtTextures {
-  front: Texture;
-  background: Texture | null;
-  stoppers: readonly Texture[];
 }
 
 interface Point {
@@ -80,7 +65,6 @@ const SURFACE_SAMPLE_COUNT = 11;
 const SURFACE_WAVE_VISUAL_GAIN = 2.15;
 const MAX_NORMALIZED_WAVE_OFFSET = 0.075;
 const STREAM_SAMPLE_COUNT = 10;
-const STOPPER_VARIANTS = ["cork", "wax", "crystal", "orb", "moon"] as const;
 
 function hexToPackedColor(hex: string): number {
   return Number.parseInt(hex.replace("#", ""), 16);
@@ -245,9 +229,6 @@ export class PixiBoardRenderer {
   private readonly ripples = new Map<number, Graphics>();
   private pendingState: BoardRenderState | null = null;
   private vialTexture: Texture | null = null;
-  private glassBackgroundTexture: Texture | null = null;
-  private stopperTextures: readonly Texture[] = [];
-  private skinId: VialSkinId = DEFAULT_VIAL_SKIN_ID;
   private initializationState: "idle" | "initializing" | "ready" | "destroyed" = "idle";
   private destroyRequested = false;
   private elapsedSeconds = 0;
@@ -276,18 +257,13 @@ export class PixiBoardRenderer {
       return;
     }
 
-    const initialSkinId = this.skinId;
-    let initialTextures: VialArtTextures;
     try {
-      initialTextures = await this.loadSkinTextures(initialSkinId);
+      this.vialTexture = await Assets.load<Texture>(DEFAULT_VIAL_SKIN.svgSource);
     } catch (error: unknown) {
       // The application already owns a graphics context, even if textures fail.
       this.destroyApplication();
       throw error;
     }
-    this.vialTexture = initialTextures.front;
-    this.glassBackgroundTexture = initialTextures.background;
-    this.stopperTextures = initialTextures.stoppers;
     this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (this.destroyRequested) {
@@ -339,78 +315,6 @@ export class PixiBoardRenderer {
 
     const pendingState = this.pendingState;
     if (pendingState !== null) this.render(pendingState);
-    if (this.skinId !== initialSkinId) {
-      void this.setVialSkin(this.skinId);
-    }
-  }
-
-  private async loadSkinTextures(skinId: VialSkinId): Promise<VialArtTextures> {
-    const skin = getVialSkin(skinId);
-    const basePath = process.env["NEXT_PUBLIC_BASE_PATH"] ?? "";
-    const stopperSources = skin.stopperSources
-      ?? (skinId === MAD_ALCHEMIST_VIAL_SKIN.id
-        ? STOPPER_VARIANTS.map((name) => `${basePath}/potions/stoppers/${name}.svg`)
-        : []);
-
-    const [front, background, stoppers] = await Promise.all([
-      Assets.load<Texture>(skin.svgSource),
-      skin.backgroundSource === undefined
-        ? Promise.resolve(null)
-        : Assets.load<Texture>(skin.backgroundSource),
-      Promise.all(stopperSources.map((source) => Assets.load<Texture>(source)))
-        .catch((error: unknown): Texture[] => {
-          // Optional ornaments must not prevent the game board from loading.
-          console.warn("Unable to load potion stoppers.", error);
-          return [];
-        }),
-    ]);
-
-    return {front, background, stoppers};
-  }
-
-  async setVialSkin(skinId: VialSkinId): Promise<void> {
-    this.skinId = skinId;
-    if (this.initializationState !== "ready") return;
-
-    let textures: VialArtTextures;
-    try {
-      textures = await this.loadSkinTextures(skinId);
-    } catch (error: unknown) {
-      console.error("Unable to load potion vial artwork.", error);
-      return;
-    }
-    if (this.skinId !== skinId || this.initializationState !== "ready") return;
-
-    this.vialTexture = textures.front;
-    this.glassBackgroundTexture = textures.background;
-    this.stopperTextures = textures.stoppers;
-
-    for (const [vialIndex, visual] of this.visuals) {
-      // Pixi sprites retain their texture-dependent scale: reset logical
-      // dimensions after each skin swap (PNG sources are exported at 4x).
-      visual.artwork.texture = textures.front;
-      visual.artwork.width = VIAL_VIEWBOX_WIDTH;
-      visual.artwork.height = VIAL_VIEWBOX_HEIGHT;
-      visual.glassBackground.texture = textures.background ?? Texture.EMPTY;
-      visual.glassBackground.width = VIAL_VIEWBOX_WIDTH;
-      visual.glassBackground.height = VIAL_VIEWBOX_HEIGHT;
-      visual.glassBackground.visible = textures.background !== null;
-      this.applyStopperTexture(visual, vialIndex);
-    }
-  }
-
-  private applyStopperTexture(visual: VialVisual, vialIndex: number): void {
-    const texture = this.stopperTextures[vialIndex % this.stopperTextures.length];
-    visual.stopper.visible = texture !== undefined;
-    if (texture === undefined) return;
-
-    const bounds = getVialSkin(this.skinId).stopperBounds
-      ?? {x: 0, y: 0, width: VIAL_VIEWBOX_WIDTH, height: 18};
-    visual.stopper.texture = texture;
-    // All ornament variants must stay inside the existing 100x272 vial box.
-    visual.stopper.position.set(bounds.x, bounds.y);
-    visual.stopper.width = bounds.width;
-    visual.stopper.height = bounds.height;
   }
 
   setAnimationPaused(isPaused: boolean): void {
@@ -506,9 +410,6 @@ export class PixiBoardRenderer {
     const mesh = new Mesh({geometry: createLiquidGeometry(), shader});
     mesh.mask = mask;
     const artwork = createVialArtwork(this.vialTexture);
-    const glassBackground = createVialArtwork(this.glassBackgroundTexture ?? Texture.EMPTY);
-    glassBackground.visible = this.glassBackgroundTexture !== null;
-    const stopper = new Sprite(Texture.EMPTY);
     const debug = new Graphics();
     // Two deliberately quiet gold glints per vial: animated, but not interactive.
     // They live in the artwork container so they follow the original pour geometry.
@@ -518,8 +419,8 @@ export class PixiBoardRenderer {
     ];
     sparkles.forEach((sparkle) => { sparkle.alpha = 0.35; });
 
-    liquidContainer.addChild(glassBackground, mesh, mask);
-    artworkContainer.addChild(artwork, stopper, ...sparkles, debug);
+    liquidContainer.addChild(mesh, mask);
+    artworkContainer.addChild(artwork, ...sparkles, debug);
     this.liquidLayer.addChild(liquidContainer);
     this.artworkLayer.addChild(artworkContainer);
     this.movingVialLayer.addChild(movingContainer);
@@ -531,13 +432,9 @@ export class PixiBoardRenderer {
       uniforms,
       debug,
       sparkles,
-      artwork,
-      glassBackground,
-      stopper,
       gelState: createGelSettlingState(),
       gelReceiving: false,
     };
-    this.applyStopperTexture(visual, vialIndex);
     this.visuals.set(vialIndex, visual);
     return visual;
   }
@@ -597,10 +494,6 @@ export class PixiBoardRenderer {
         : {x: VIAL_CENTER_X, y: VIAL_CENTER_Y};
 
     this.placeVialVisual(visual, state.pivot !== "center");
-    // Open the mouth during pours; no stopper ever extends above y=0.
-    visual.stopper.alpha = state.pivot === "center"
-      ? 1
-      : Math.max(0, 1 - Math.abs(state.rotationDegrees) / 7);
     this.applyVialTransform(visual.liquidContainer, state, baseScale, pivotPoint);
     this.applyVialTransform(visual.artworkContainer, state, baseScale, pivotPoint);
 

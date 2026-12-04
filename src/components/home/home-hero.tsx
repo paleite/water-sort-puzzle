@@ -12,7 +12,6 @@ import {
 import { applyMove } from "@/lib/water-sort/domain/moves";
 import type { Board } from "@/lib/water-sort/domain/types";
 import { applyLiquidPalette, type LiquidPaletteId } from "@/lib/water-sort/presentation/palette";
-import type { VialSkinId } from "@/lib/water-sort/presentation/vial-skins";
 import { measureVialAnchors } from "@/lib/water-sort/rendering/dom-anchors";
 import type { PixiBoardRenderer } from "@/lib/water-sort/rendering/pixi-board-renderer";
 import {
@@ -38,7 +37,7 @@ const COMPLETION_HOLD_MILLISECONDS = 1300;
 
 type HeroPhase = "loading" | "ready" | "selecting" | "pouring" | "settled" | "still" | "fallback";
 
-export function HomeHero({ paletteId, vialSkinId }: { paletteId: LiquidPaletteId; vialSkinId: VialSkinId }) {
+export function HomeHero({ paletteId }: { paletteId: LiquidPaletteId }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef<HTMLSpanElement>(null);
@@ -190,7 +189,6 @@ export function HomeHero({ paletteId, vialSkinId }: { paletteId: LiquidPaletteId
         const activeRenderer = new Renderer({ boardElement: boardElement, canvasHost: canvasHost });
         renderer = activeRenderer;
         applyLiquidPalette(paletteId);
-        await activeRenderer.setVialSkin(vialSkinId);
         if (disposed) return;
         await activeRenderer.initialize();
         if (disposed) return;
@@ -217,7 +215,7 @@ export function HomeHero({ paletteId, vialSkinId }: { paletteId: LiquidPaletteId
       reducedMotion.removeEventListener("change", resetDemo);
       renderer?.destroy();
     };
-  }, [paletteId, vialSkinId]);
+  }, [paletteId]);
 
   return (
     <div
@@ -225,7 +223,7 @@ export function HomeHero({ paletteId, vialSkinId }: { paletteId: LiquidPaletteId
       className={styles.homeHero}
       data-home-hero=""
       data-phase={phase}
-      data-vial-skin={vialSkinId}
+      data-vial-skin="classic"
       data-palette={paletteId}
       aria-hidden="true"
     >

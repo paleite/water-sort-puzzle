@@ -2,11 +2,6 @@ export const BACKGROUND_STORAGE_KEY = "water-sort-background";
 
 export const GAME_BACKGROUNDS = [
   {
-    id: "arcane",
-    name: "Plain Arcane Purple",
-    css: "#210d38",
-  },
-  {
     id: "charcoal",
     name: "Charcoal",
     css: "#222",
@@ -36,7 +31,7 @@ export const GAME_BACKGROUNDS = [
 export type GameBackgroundId = (typeof GAME_BACKGROUNDS)[number]["id"];
 export type GameBackground = (typeof GAME_BACKGROUNDS)[number];
 
-const DEFAULT_GAME_BACKGROUND = GAME_BACKGROUNDS[2];
+const DEFAULT_GAME_BACKGROUND = GAME_BACKGROUNDS[1];
 export const DEFAULT_GAME_BACKGROUND_ID: GameBackgroundId = DEFAULT_GAME_BACKGROUND.id;
 
 export function isGameBackgroundId(value: string | null): value is GameBackgroundId {
