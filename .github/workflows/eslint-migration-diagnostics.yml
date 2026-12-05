@@ -1,0 +1,40 @@
+name: ESLint migration diagnostics (temporary)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    if: github.event.pull_request.head.ref == 'chore/eslint-modernization' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - run: corepack enable
+      # Temporary diagnostic only. The normal PR gate still requires the committed lockfile.
+      - name: Resolve lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+      - name: Report lockfile patch
+        run: |
+          echo 'LOCKFILE_PATCH_START'
+          git diff --no-color -- pnpm-lock.yaml
+          echo 'LOCKFILE_PATCH_END'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eslint-migration-lockfile
+          path: pnpm-lock.yaml
+      - name: Install resolved dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+      - name: Verify policy fixtures
+        if: always() && steps.install.outcome == 'success'
+        run: pnpm lint:policy
+      - name: Collect source diagnostics
+        if: always() && steps.install.outcome == 'success'
+        run: pnpm exec eslint .
