@@ -1,4 +1,4 @@
-/* global self, caches, fetch, Response, URL, crypto, CACHE_VERSION, PRECACHE_ENTRIES */
+/* global CACHE_VERSION, PRECACHE_ENTRIES */
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = `water-sort:${scope.pathname}:`;

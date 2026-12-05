@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, type ComponentProps } from "react";
-import { getAppHref, type AppDestination } from "@/lib/water-sort/navigation/app-location";
+import { type ComponentProps,createContext, useContext } from "react";
+
+import { type AppDestination,getAppHref } from "@/lib/water-sort/navigation/app-location";
 
 export const AppNavigation = createContext<
   ((destination: AppDestination, replace: boolean) => void) | null

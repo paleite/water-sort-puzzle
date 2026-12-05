@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import type { PourGeometry } from "../animation/pour-geometry";
 import type { PourPresentationSnapshot } from "../animation/timelines";
@@ -226,7 +226,7 @@ test("source squash/stretch affects only the moving vial, not the target liquid"
   });
 
   assert.equal(state.vials[0]?.scaleX, 1.055);
-  assert.equal(state.vials[0]?.scaleY, 0.95);
+  assert.equal(state.vials[0].scaleY, 0.95);
   assert.equal(state.vials[1]?.scaleX, undefined);
   assert.equal(state.vials[1]?.scaleY, undefined);
 });

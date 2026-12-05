@@ -3,7 +3,7 @@
 import type { Board } from "../domain/types";
 import { searchForHintPath } from "./hint-search";
 
-export interface HintWorkerRequest {
+export type HintWorkerRequest = {
   requestId: number;
   board: Board;
   capacity: number;

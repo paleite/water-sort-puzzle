@@ -4,13 +4,13 @@ import { applyMove } from "../domain/moves";
 import { isSolved } from "../domain/solved";
 import type { Board, Move } from "../domain/types";
 
-interface SearchNode {
+type SearchNode = {
   board: Board;
   parentIndex: number | null;
   previousMove: Move | null;
 }
 
-interface QueueEntry {
+type QueueEntry = {
   nodeIndex: number;
   cost: number;
   estimate: number;

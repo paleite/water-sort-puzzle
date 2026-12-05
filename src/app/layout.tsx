@@ -2,6 +2,7 @@ import "./globals.css";
 
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+
 import { OfflineRegistration } from "@/components/app/offline-registration";
 
 const geist = Geist({

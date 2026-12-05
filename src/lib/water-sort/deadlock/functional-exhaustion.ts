@@ -40,7 +40,7 @@ export function shouldSearchForExhaustion(
   return true;
 }
 
-export interface ExhaustionSearchOptions {
+export type ExhaustionSearchOptions = {
   maxStates?: number;
   maxMilliseconds?: number;
   now?: () => number;

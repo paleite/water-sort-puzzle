@@ -14,7 +14,7 @@ export const VialSlotButton = forwardRef<HTMLButtonElement, {
   selected?: boolean;
   interactive?: boolean;
   onPress?: () => void;
-}>(function VialSlotButton(
+}>(function VialSlotButtonRender(
   {
     vial,
     capacity,

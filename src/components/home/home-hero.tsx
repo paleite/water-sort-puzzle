@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import styles from "@/components/water-sort/water-sort.module.css";
 import { calculatePourGeometry } from "@/lib/water-sort/animation/pour-geometry";
 import {
   createPourTimeline,
@@ -18,8 +19,6 @@ import {
   buildPourBoardRenderState,
   buildStaticBoardRenderState,
 } from "@/lib/water-sort/rendering/render-state";
-
-import styles from "@/components/water-sort/water-sort.module.css";
 
 const CAPACITY = 4;
 const INITIAL_BOARD: Board = [
@@ -86,10 +85,10 @@ export function HomeHero({ paletteId }: { paletteId: LiquidPaletteId }) {
       presentation = null;
     }
 
-    function renderStatic(activeRenderer: PixiBoardRenderer, board: Board): void {
+    function renderStatic(activeRenderer: PixiBoardRenderer, renderBoard: Board): void {
       activeRenderer.render(buildStaticBoardRenderState({
-        board,
-        anchors: measureVialAnchors(boardElement, vialElements, board.length),
+        board: renderBoard,
+        anchors: measureVialAnchors(boardElement, vialElements, renderBoard.length),
         selectedSourceVialIndex: null,
         capacity: CAPACITY,
       }));
@@ -179,23 +178,28 @@ export function HomeHero({ paletteId }: { paletteId: LiquidPaletteId }) {
     document.addEventListener("visibilitychange", resetDemo);
     reducedMotion.addEventListener("change", resetDemo);
 
+    // Cleanup can run while initialization is suspended at an await.
+    function hasBeenDisposed(): boolean {
+      return disposed;
+    }
+
     async function initialize(): Promise<void> {
       try {
         // Keep renderer initialization independent of the navigation controls.
         const { PixiBoardRenderer: Renderer } = await import(
           "@/lib/water-sort/rendering/pixi-board-renderer"
         );
-        if (disposed) return;
-        const activeRenderer = new Renderer({ boardElement: boardElement, canvasHost: canvasHost });
+        if (hasBeenDisposed()) return;
+        const activeRenderer = new Renderer({ boardElement, canvasHost });
         renderer = activeRenderer;
         applyLiquidPalette(paletteId);
-        if (disposed) return;
+        if (hasBeenDisposed()) return;
         await activeRenderer.initialize();
-        if (disposed) return;
+        if (hasBeenDisposed()) return;
         ready = true;
         resetDemo();
       } catch (error: unknown) {
-        if (disposed) return;
+        if (hasBeenDisposed()) return;
         ready = false;
         stopDemo();
         renderer?.destroy();

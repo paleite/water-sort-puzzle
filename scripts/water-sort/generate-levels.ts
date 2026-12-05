@@ -1,16 +1,16 @@
-import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { createCanonicalBoardKey } from "../../src/lib/water-sort/domain/board";
-import { getColorIds, type ColorId } from "../../src/lib/water-sort/domain/colors";
+import { type ColorId,getColorIds } from "../../src/lib/water-sort/domain/colors";
 import type { LevelDevelopmentMetadata } from "../../src/lib/water-sort/domain/types";
 import { calculateDifficultyScore, DIFFICULTY_SCORE_VERSION } from "./difficulty";
 import { calculateStructuralMetrics, createSeededRandom, createUniformShuffledBoard, isCleanGeneratedBoard } from "./generator";
 import { solveWithAStarBounded, verifySolution } from "./solver";
 
-interface ManifestEntry { id: string; }
-interface StoredLevel { vials: ColorId[][]; }
-interface PendingLevel { id: string; json: {id: string; capacity: number; vials: ColorId[][]; development: LevelDevelopmentMetadata}; }
+type ManifestEntry = { id: string; }
+type StoredLevel = { vials: ColorId[][]; }
+type PendingLevel = { id: string; json: {id: string; capacity: number; vials: ColorId[][]; development: LevelDevelopmentMetadata}; }
 function flag(name: string): string | undefined { const index = process.argv.indexOf(name); return index < 0 ? undefined : process.argv[index + 1]; }
 function hasFlag(name: string): boolean { return process.argv.includes(name); }
 function numberFlag(name: string, fallback: number): number { const raw = flag(name); if (raw === undefined) return fallback; const value = Number(raw); if (!Number.isFinite(value)) throw new Error(`${name} must be numeric.`); return value; }

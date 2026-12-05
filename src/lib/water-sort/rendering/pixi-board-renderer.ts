@@ -1,3 +1,5 @@
+import type {
+  Texture} from "pixi.js";
 import {
   Application,
   Assets,
@@ -7,7 +9,6 @@ import {
   MeshGeometry,
   Shader,
   Sprite,
-  Texture,
   UniformGroup,
 } from "pixi.js";
 
@@ -29,15 +30,15 @@ import {DEFAULT_VIAL_SKIN} from "../presentation/vial-skins";
 import {advanceGelSettling, createGelSettlingState, type GelSettlingState} from "./gel-settling";
 import {getStreamGlitterFlecks} from "./glitter-effects";
 import {calculateLiquidProjectionGeometry, DEFAULT_LIQUID_PROJECTION_POLYGON} from "./liquid-projection";
+import {liquidFragmentShader, liquidVertexShader} from "./liquid-shader";
 import type {
   BoardRenderState,
   PourStreamRenderState,
   VialRenderState,
 } from "./render-state";
-import {liquidFragmentShader, liquidVertexShader} from "./liquid-shader";
 import {getImpactRippleSample, getStreamParticleSamples} from "./stream-particles";
 
-interface VialVisual {
+type VialVisual = {
   liquidContainer: Container;
   artworkContainer: Container;
   movingContainer: Container;
@@ -48,12 +49,12 @@ interface VialVisual {
   gelReceiving: boolean;
 }
 
-interface Point {
+type Point = {
   x: number;
   y: number;
 }
 
-interface StreamCurve {
+type StreamCurve = {
   source: Point;
   control: Point;
   destination: Point;
@@ -95,10 +96,6 @@ function deterministicUnit(seed: number): number {
 
 function traceLiquidPolygon(graphics: Graphics): Graphics {
   const [firstPoint, ...remainingPoints] = DEFAULT_VIAL_SKIN.liquidPolygon;
-  if (firstPoint === undefined) {
-    throw new Error("Default vial skin must define a liquid polygon.");
-  }
-
   graphics.moveTo(firstPoint.x, firstPoint.y);
   for (const point of remainingPoints) {
     graphics.lineTo(point.x, point.y);
@@ -239,6 +236,11 @@ export class PixiBoardRenderer {
     this.canvasHost = canvasHost;
   }
 
+  // Destruction may be requested while either initialization await is pending.
+  private hasDestroyRequest(): boolean {
+    return this.destroyRequested;
+  }
+
   async initialize(): Promise<void> {
     if (this.initializationState !== "idle") return;
     this.initializationState = "initializing";
@@ -254,7 +256,7 @@ export class PixiBoardRenderer {
       resizeTo: this.boardElement,
     });
 
-    if (this.destroyRequested) {
+    if (this.hasDestroyRequest()) {
       this.destroyApplication();
       return;
     }
@@ -268,7 +270,7 @@ export class PixiBoardRenderer {
     }
     this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (this.destroyRequested) {
+    if (this.hasDestroyRequest()) {
       this.destroyApplication();
       return;
     }

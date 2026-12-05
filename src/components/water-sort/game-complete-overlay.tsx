@@ -1,8 +1,8 @@
 "use client";
 
-import { AppLink, useAppNavigation } from "@/components/app/app-navigation";
 import { useEffect } from "react";
 
+import { AppLink, useAppNavigation } from "@/components/app/app-navigation";
 import { Button } from "@/components/ui/button";
 import { GAME_TIMING } from "@/lib/water-sort/animation/timing";
 import { fireLevelCompleteConfetti } from "@/lib/water-sort/presentation/confetti";

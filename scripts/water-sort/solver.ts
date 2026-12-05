@@ -6,27 +6,27 @@ import { applyMove } from "../../src/lib/water-sort/domain/moves";
 import { isSolved } from "../../src/lib/water-sort/domain/solved";
 import type { Board, Move } from "../../src/lib/water-sort/domain/types";
 
-interface SearchNode {
+type SearchNode = {
   board: Board;
   costSoFar: number;
   parentNodeIndex: number | null;
   previousMove: Move | null;
 }
 
-interface QueueEntry {
+type QueueEntry = {
   nodeIndex: number;
   estimatedTotalCost: number;
   insertionOrder: number;
 }
 
-export interface SolverResult {
+export type SolverResult = {
   solution: readonly Move[];
   exploredStateCount: number;
   maximumBranchingFactor: number;
   elapsedMilliseconds: number;
 }
 
-export interface SolverLimits {
+export type SolverLimits = {
   maxExploredStates: number;
   maxElapsedMilliseconds: number;
 }
@@ -73,7 +73,8 @@ class MinHeap {
     if (this.values.length === 0) return first;
     this.values[0] = last;
     let index = 0;
-    while (true) {
+    // Sift down until neither child has higher priority.
+    for (;;) {
       const left = index * 2 + 1;
       const right = left + 1;
       let smallest = index;

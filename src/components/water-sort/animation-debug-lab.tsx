@@ -1,6 +1,6 @@
 "use client";
 
-import gsap from "gsap";
+import { gsap } from "gsap";
 import {
   useCallback,
   useLayoutEffect,
@@ -11,8 +11,8 @@ import {
 
 import {
   ANIMATION_DEBUG_SCENARIOS,
-  POUR_DEBUG_CHECKPOINTS,
   type AnimationDebugScenario,
+  POUR_DEBUG_CHECKPOINTS,
 } from "@/lib/water-sort/animation/debug-fixtures";
 import { calculatePourGeometry } from "@/lib/water-sort/animation/pour-geometry";
 import {
@@ -29,10 +29,10 @@ import {
   buildStaticBoardRenderState,
 } from "@/lib/water-sort/rendering/render-state";
 
-import { VialSlotButton } from "./vial-slot-button";
 import debugStyles from "./animation-debug.module.css";
+import { VialSlotButton } from "./vial-slot-button";
 
-interface PourStageProps {
+type PourStageProps = {
   scenario: AnimationDebugScenario;
   initialTimeSeconds: number;
   committed?: boolean;
@@ -200,11 +200,12 @@ function PourStage({
   );
 }
 
+const SELECTION_PREVIEW_BOARD: Board = [
+  ["amber", "violet"],
+  ["amber", "violet"],
+];
+
 function SelectionPreviewStage() {
-  const board: Board = [
-    ["amber", "violet"],
-    ["amber", "violet"],
-  ];
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const vialRefs = useRef(new Map<number, HTMLButtonElement>());
@@ -220,9 +221,9 @@ function SelectionPreviewStage() {
     });
 
     const render = (): void => {
-      const anchors = measureVialAnchors(boardElement, vialRefs.current, board.length);
+      const anchors = measureVialAnchors(boardElement, vialRefs.current, SELECTION_PREVIEW_BOARD.length);
       renderer.render(buildStaticBoardRenderState({
-        board,
+        board: SELECTION_PREVIEW_BOARD,
         anchors,
         selectedSourceVialIndex: 1,
         capacity: 4,
@@ -244,7 +245,7 @@ function SelectionPreviewStage() {
     <div ref={boardRef} className={debugStyles.selectionPreviewStage}>
       <div ref={canvasHostRef} className={debugStyles.pixiCanvasHost} aria-hidden="true" />
       <div className={debugStyles.selectionPreviewGrid}>
-        {board.map((vial, vialIndex) => (
+        {SELECTION_PREVIEW_BOARD.map((vial, vialIndex) => (
           <div key={vialIndex} className={debugStyles.selectionPreviewItem}>
             <span className={debugStyles.cardLabel}>{vialIndex === 0 ? "Resting" : "Selected"}</span>
             <VialSlotButton
@@ -417,7 +418,7 @@ export function AnimationDebugLab() {
                   presentation.timeline.play();
                 }}
               >Play</button>
-              <button type="button" onClick={() => presentationRef.current?.timeline.pause()}>
+              <button type="button" onClick={() => { presentationRef.current?.timeline.pause(); }}>
                 Pause
               </button>
               <button

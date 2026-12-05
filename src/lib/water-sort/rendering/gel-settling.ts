@@ -5,7 +5,7 @@
  * There is intentionally no slot/color index here: depth is evaluated
  * continuously per fragment in the shader.
  */
-export interface GelSettlingState {
+export type GelSettlingState = {
   elapsedSeconds: number;
   strength: number;
   receiving: boolean;

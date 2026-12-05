@@ -2,7 +2,7 @@ import type { ColorId } from "../../src/lib/water-sort/domain/colors";
 import { isCompleteVial } from "../../src/lib/water-sort/domain/solved";
 import type { Board } from "../../src/lib/water-sort/domain/types";
 
-export interface StructuralMetrics {
+export type StructuralMetrics = {
   meanVialEntropy: number;
   boundaryRate: number;
   totalRunCount: number;

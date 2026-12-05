@@ -9,12 +9,12 @@ import {DEFAULT_VIAL_SKIN} from "../presentation/vial-skins";
 const AREA_EPSILON = 1e-10;
 const THRESHOLD_ITERATIONS = 48;
 
-export interface LiquidProjectionPoint {
+export type LiquidProjectionPoint = {
   x: number;
   y: number;
 }
 
-export interface LiquidProjectionGeometry {
+export type LiquidProjectionGeometry = {
   normal: LiquidProjectionPoint;
   interiorAspect: number;
   freeSurfaceThreshold: number;

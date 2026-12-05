@@ -1,9 +1,9 @@
-export interface VialSkinPoint {
+export type VialSkinPoint = {
   x: number;
   y: number;
 }
 
-export interface VialSkinDefinition {
+export type VialSkinDefinition = {
   id: string;
   name: string;
   svgSource: string;
@@ -19,7 +19,7 @@ export interface VialSkinDefinition {
   };
 }
 
-export interface VialSkinBounds {
+export type VialSkinBounds = {
   left: number;
   right: number;
   top: number;

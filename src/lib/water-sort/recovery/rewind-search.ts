@@ -12,12 +12,12 @@ export type RewindSearchResult = (
   learnedPaths: readonly (readonly Board[])[];
 };
 
-export interface RewindSearchKnowledge {
+export type RewindSearchKnowledge = {
   knownPolicyKeys?: ReadonlySet<string>;
   knownUnsolvableKeys?: ReadonlySet<string>;
 }
 
-export interface RewindProbe {
+export type RewindProbe = {
   status: "found" | "unsolvable" | "limit-reached";
   exploredStateCount: number;
   boards?: readonly Board[];

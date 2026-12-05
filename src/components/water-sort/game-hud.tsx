@@ -1,6 +1,5 @@
 "use client";
 
-import { AppLink } from "@/components/app/app-navigation";
 import {
   ArrowLeftIcon,
   ChevronLeftIcon,
@@ -12,6 +11,7 @@ import {
   XIcon,
 } from "lucide-react";
 
+import { AppLink } from "@/components/app/app-navigation";
 import { Button } from "@/components/ui/button";
 
 export function GameHud({

@@ -1,1 +1,1 @@
-bun run typecheck
+pnpm typecheck && pnpm lint

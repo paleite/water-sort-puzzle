@@ -4,10 +4,10 @@ export const DEFAULT_VIAL_CAPACITY = 4 as const;
 export type Vial = readonly ColorId[];
 export type Board = readonly Vial[];
 
-export interface Move { sourceVialIndex: number; destinationVialIndex: number; }
-export interface AppliedMove { move: Move; color: ColorId; amount: number; previousBoard: Board; nextBoard: Board; newlyCompletedVialIndices: readonly number[]; }
-export interface AppliedPourTransfer { move: Move; color: ColorId; amount: number; }
-export interface AppliedPourBatch { transfers: readonly AppliedPourTransfer[]; previousBoard: Board; nextBoard: Board; newlyCompletedVialIndices: readonly number[]; }
+export type Move = { sourceVialIndex: number; destinationVialIndex: number; }
+export type AppliedMove = { move: Move; color: ColorId; amount: number; previousBoard: Board; nextBoard: Board; newlyCompletedVialIndices: readonly number[]; }
+export type AppliedPourTransfer = { move: Move; color: ColorId; amount: number; }
+export type AppliedPourBatch = { transfers: readonly AppliedPourTransfer[]; previousBoard: Board; nextBoard: Board; newlyCompletedVialIndices: readonly number[]; }
 export type AppliedTurn = AppliedMove | AppliedPourBatch;
 export type InvalidMoveReason = "destination-full" | "different-top-color" | "destination-missing";
 export type InteractionResolution =
@@ -17,12 +17,12 @@ export type InteractionResolution =
   | {type: "invalid-move"; sourceVialIndex: number; destinationVialIndex: number; reason: InvalidMoveReason}
   | {type: "ignored-empty-source"; vialIndex: number};
 
-export interface LevelRuntimeMetadata {
+export type LevelRuntimeMetadata = {
   optimalMoveCount: number;
   difficultyScore?: number;
 }
 
-export interface LevelDevelopmentMetadata extends LevelRuntimeMetadata {
+export type LevelDevelopmentMetadata = {
   exploredStateCount: number;
   maximumBranchingFactor: number;
   meanVialEntropy: number;
@@ -33,6 +33,6 @@ export interface LevelDevelopmentMetadata extends LevelRuntimeMetadata {
   generationSeed?: number;
   solverElapsedMilliseconds?: number;
   difficultyScoreVersion?: number;
-}
+} & LevelRuntimeMetadata
 
-export interface Level { id: string; capacity: number; board: Board; development?: LevelRuntimeMetadata; }
+export type Level = { id: string; capacity: number; board: Board; development?: LevelRuntimeMetadata; }

@@ -2,35 +2,35 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useWaterSortGame } from "@/hooks/use-water-sort-game";
 import { useComboFeedback } from "@/hooks/use-combo-feedback";
-import { ComboCelebrations } from "./combo-celebrations";
-import { useWaterSortHints } from "@/hooks/use-water-sort-hints";
 import { useFunctionalExhaustion } from "@/hooks/use-functional-exhaustion";
 import { useSolvableRewind } from "@/hooks/use-solvable-rewind";
+import { useWaterSortGame } from "@/hooks/use-water-sort-game";
+import { useWaterSortHints } from "@/hooks/use-water-sort-hints";
 import type { Level } from "@/lib/water-sort/domain/types";
 import { getLevel, getNextLevelId } from "@/lib/water-sort/levels/load-level";
 import {
   loadProgress,
-  saveProgress,
   type SavedGame,
+  saveProgress,
 } from "@/lib/water-sort/persistence/progress";
 import { loadAppearance } from "@/lib/water-sort/presentation/appearance";
 import {
   BACKGROUND_STORAGE_KEY,
   DEFAULT_GAME_BACKGROUND_ID,
+  type GameBackgroundId,
   getGameBackground,
   getNextGameBackgroundId,
-  type GameBackgroundId,
 } from "@/lib/water-sort/presentation/backgrounds";
 import {
   applyLiquidPalette,
   DEFAULT_LIQUID_PALETTE_ID,
   getAdjacentPaletteId,
-  PALETTE_STORAGE_KEY,
   type LiquidPaletteId,
+  PALETTE_STORAGE_KEY,
 } from "@/lib/water-sort/presentation/palette";
 
+import { ComboCelebrations } from "./combo-celebrations";
 import { DeadStateOverlay } from "./dead-state-overlay";
 import { GameBoard } from "./game-board";
 import { GameCompleteOverlay } from "./game-complete-overlay";

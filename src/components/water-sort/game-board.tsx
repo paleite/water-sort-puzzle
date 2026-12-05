@@ -1,14 +1,14 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { gsap } from "gsap";
 import {
+  type MutableRefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type MutableRefObject,
 } from "react";
 
 import type { GamePhase } from "@/hooks/use-water-sort-game";
@@ -31,10 +31,10 @@ import { applyPresentationMoveToBoard } from "@/lib/water-sort/presentation/visu
 import { measureVialAnchors } from "@/lib/water-sort/rendering/dom-anchors";
 import { PixiBoardRenderer } from "@/lib/water-sort/rendering/pixi-board-renderer";
 import {
+  type BoardRenderState,
   buildConcurrentPourBoardRenderState,
   buildGhostHintRenderState,
   buildStaticBoardRenderState,
-  type BoardRenderState,
   type ConcurrentPourPresentation,
   type VialAnchor,
 } from "@/lib/water-sort/rendering/render-state";
@@ -45,7 +45,7 @@ import styles from "./water-sort.module.css";
 
 type TransientStateBuilder = (anchors: readonly VialAnchor[]) => BoardRenderState;
 
-interface PresentationRuntime {
+type PresentationRuntime = {
   id: number;
   geometry: ReturnType<typeof calculatePourGeometry>;
   presentation: PourPresentation;
@@ -275,11 +275,12 @@ export function GameBoard({
   renderLatestRef.current = renderLatest;
 
   useEffect(() => {
+    const selectionDeformations = selectionDeformationsRef.current;
     const previouslySelected = previousSelectedVialIndexRef.current;
     previousSelectedVialIndexRef.current = selectedSourceVialIndex;
 
     if (previouslySelected === selectedSourceVialIndex || activePresentations.length > 0) {
-      selectionDeformationsRef.current.clear();
+      selectionDeformations.clear();
       return;
     }
 
@@ -287,11 +288,11 @@ export function GameBoard({
     if (vialIndex === null) return;
     const timeline = createVialSelectionTimeline({
       onFrame: (deformation) => {
-        selectionDeformationsRef.current.set(vialIndex, deformation);
+        selectionDeformations.set(vialIndex, deformation);
         renderLatestRef.current();
       },
       onComplete: () => {
-        selectionDeformationsRef.current.delete(vialIndex);
+        selectionDeformations.delete(vialIndex);
         renderLatestRef.current();
       },
     });
@@ -299,7 +300,7 @@ export function GameBoard({
 
     return () => {
       timeline.kill();
-      selectionDeformationsRef.current.delete(vialIndex);
+      selectionDeformations.delete(vialIndex);
     };
   }, [selectedSourceVialIndex, activePresentations.length]);
 
@@ -604,7 +605,7 @@ export function GameBoard({
           ease: "power2.in",
         });
 
-      cleanup = () => timeline.kill();
+      cleanup = () => { timeline.kill(); };
     } else if (phase === "presentingRestart") {
       appendDebugLog("RESTART");
       const motion = {alpha: 0.45, scale: 0.985};
@@ -628,7 +629,7 @@ export function GameBoard({
         ease: "power2.out",
       });
 
-      cleanup = () => timeline.kill();
+      cleanup = () => { timeline.kill(); };
     } else {
       renderLatestRef.current();
     }

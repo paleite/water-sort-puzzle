@@ -1,5 +1,5 @@
 /** Deterministic glitter samples for a flowing ribbon; no timers or random state. */
-export interface StreamGlitterFleck {
+export type StreamGlitterFleck = {
   /** Position along the current stream curve, 0–1. */
   pathProgress: number;
   /** Fraction of the stream's local half-width, always within its silhouette. */

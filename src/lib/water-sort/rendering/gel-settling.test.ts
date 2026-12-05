@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import {
   advanceGelSettling,
@@ -53,6 +53,7 @@ test("settling persists longer than the pour and decays over seconds", () => {
     state = advanceGelSettling(state, 1 / 60, false);
   }
   assert.ok(state.strength > 0.35 && state.strength < 0.5);
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Regression test for the literal-valued settling contract.
   assert.ok(GEL_SETTLING_DECAY_SECONDS > 2);
   for (let step = 0; step < 1200; step += 1) {
     state = advanceGelSettling(state, 1 / 60, false);

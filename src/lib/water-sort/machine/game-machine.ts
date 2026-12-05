@@ -13,12 +13,12 @@ import type {
 import type { SavedGame } from "../persistence/progress";
 import { resolveVialPress } from "./interaction";
 
-export interface ActiveMovePresentation {
+export type ActiveMovePresentation = {
   id: number;
   move: AppliedMove;
 }
 
-export interface GameContext {
+export type GameContext = {
   level: Level;
   initialBoard: Board;
   board: Board;
@@ -41,7 +41,7 @@ export type GameEvent =
   | {type: "RESTART"}
   | {type: "RESTART.PRESENTATION_FINISHED"};
 
-export interface GameMachineInput {
+export type GameMachineInput = {
   level: Level;
   savedGame?: SavedGame;
 }

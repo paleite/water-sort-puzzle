@@ -1,4 +1,4 @@
-import gsap from "gsap";
+import { gsap } from "gsap";
 
 import type {AppliedMove} from "../domain/types";
 import {getDestinationImpactXNormalized, type PourGeometry} from "./pour-geometry";
@@ -6,17 +6,17 @@ import {createLiquidSimulation, type LiquidSimulationSnapshot} from "./slosh";
 import {GAME_TIMING} from "./timing";
 
 const DEBUG_SEEK_STEP_SECONDS = 1 / 120;
-interface PourDebugMarker {label: string; timeSeconds: number}
-interface PourMotionState {
+type PourDebugMarker = {label: string; timeSeconds: number}
+type PourMotionState = {
   x: number; y: number; rotationDegrees: number; streamOpacity: number; destinationScale: number;
   sourceScaleX: number; sourceScaleY: number;
 }
-export interface PourPresentationSnapshot {
+export type PourPresentationSnapshot = {
   timeSeconds: number; progress: number; sourceX: number; sourceY: number;
   sourceRotationDegrees: number; streamOpacity: number; destinationScale: number;
   sourceScaleX: number; sourceScaleY: number; liquid: LiquidSimulationSnapshot;
 }
-export interface PourPresentation {
+export type PourPresentation = {
   timeline: gsap.core.Timeline;
   seek(timeSeconds: number): void;
   getSnapshot(): PourPresentationSnapshot;
@@ -180,7 +180,7 @@ export function createPourTimeline({geometry, move, sourceWidthPixels, onComplet
   };
 }
 
-export interface VialSelectionDeformation {
+export type VialSelectionDeformation = {
   scaleX: number;
   scaleY: number;
 }

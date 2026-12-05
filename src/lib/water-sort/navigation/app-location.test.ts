@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
-import { getAppHref, readAppLocation, type AppDestination } from "./app-location";
+import { type AppDestination,getAppHref, readAppLocation } from "./app-location";
 
 test("all application destinations round trip without changing the shell path", () => {
   const destinations: AppDestination[] = [

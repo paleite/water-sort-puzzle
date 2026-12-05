@@ -6,9 +6,9 @@ import {
   VIAL_VIEWBOX_WIDTH,
 } from "../presentation/vial-geometry";
 
-export interface Point {x: number; y: number}
+export type Point = {x: number; y: number}
 export type PourDirection = "left" | "right";
-export interface PourGeometry {
+export type PourGeometry = {
   direction: PourDirection;
   translationX: number;
   translationY: number;

@@ -1,8 +1,8 @@
 import type {Level} from "../domain/types";
 import {
   LEVEL_IDS,
-  LEVELS,
   type LevelId,
+  LEVELS,
 } from "./levels.generated";
 
 export {

@@ -1,7 +1,8 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import prettier from "prettier";
+
+import { format } from "prettier";
 
 import type { ColorId } from "../../src/lib/water-sort/domain/colors";
 import {
@@ -12,7 +13,7 @@ import {
 const DEFAULT_INPUT_DIRECTORY = "levels";
 const DEFAULT_OUTPUT_FILE = "src/lib/water-sort/levels/levels.generated.ts";
 
-interface RuntimeLevelSource {
+type RuntimeLevelSource = {
   id: string;
   capacity: number;
   board: ColorId[][];
@@ -169,7 +170,7 @@ async function main(): Promise<void> {
     };
   }
 
-  const generated = await prettier.format(
+  const generated = await format(
     createGeneratedModule(ids, index, levels),
     { parser: "typescript" },
   );

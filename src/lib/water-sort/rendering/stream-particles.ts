@@ -1,7 +1,7 @@
 import {GAME_TIMING} from "../animation/timing";
 
 /** Decorative stream particles; their positions never affect the poured volume. */
-export interface StreamParticleSample {
+export type StreamParticleSample = {
   progress: number;
   lateralOffset: number;
   radius: number;

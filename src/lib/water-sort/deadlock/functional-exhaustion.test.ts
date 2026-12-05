@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import { createCanonicalBoardKey } from "../domain/board";
 import { applyMove } from "../domain/moves";
