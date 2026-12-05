@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import { applyMove } from "../domain/moves";
 import { createPourTimeline, createVialSelectionTimeline } from "./timelines";
@@ -29,6 +29,7 @@ test("expedited return starts only after the pour has finished transferring", ()
   assert.ok(
     GAME_TIMING.pour.returnStartSeconds > GAME_TIMING.pour.transferEndSeconds,
   );
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Regression test for a literal-valued timing contract.
   assert.ok(GAME_TIMING.pour.expeditedReturnTimeScale > 1);
 });
 

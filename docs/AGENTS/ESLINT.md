@@ -55,6 +55,7 @@ review checkpoint, not permission to suppress diagnostics.
 | next/recommended-and-core-web-vitals | runtime | src TS/TSX | Next framework checks; revisit on Next upgrade |
 | next/entrypoint-exports | runtime + zone | src/app framework entrypoint globs in config | Host-owned default exports; remove exceptions when files stop being entrypoints |
 | tests/type-boundaries | zone | *.test.*, *.spec.*, scripts/offline/test-browser.mjs | Intentional malformed fixture inputs; other TS safety rules remain enabled |
+| tests/node-runner-registration | zone + risk | TypeScript test/spec files | Permit only the imported node:test test registration call to float; the runner tracks it. Other promises still require handling; revalidate if runner changes |
 | tooling/type-boundaries | zone | scripts and root config files | Pragmatic interop; other typed TS rules remain enabled |
 | generated/levels | zone + tooling | src/lib/water-sort/levels/levels.generated.ts | Generator owns style; compiler and level verification own data validity; revisit if generator changes |
 
@@ -87,6 +88,7 @@ TanStack Query is not used. Unicorn, diff-only linting and Sonar-style rules
 are not defaults; adopt only with a documented trigger and measured value.
 
 For all new disabled rules or conditional overrides, record reason, target,
-condition, owner and revalidation. Temporary migration exceptions require an
+condition, owner and revalidation. For assertions that deliberately test literal-valued configuration invariants, an inline, reasoned no-unnecessary-condition exception is allowed; remove it if the value becomes runtime-derived. Lifecycle checks across await must read current state, not rely on TypeScript's stale narrowing.
+Temporary migration exceptions require an
 expiry or tracking issue. Do not globally disable a rule to repair a local
 diagnostic.

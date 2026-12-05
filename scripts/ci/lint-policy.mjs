@@ -71,6 +71,7 @@ try {
   const invalidFile = join(fixtureDirectory, "invalid.ts");
   const invalidHookFile = join(fixtureDirectory, "invalid-hook.tsx");
   const validFile = join(fixtureDirectory, "valid.ts");
+  const nodeTestFile = join(fixtureDirectory, "registration.test.ts");
 
   await writeFile(invalidFile, [
     'import { readFile } from "node:fs/promises";',
@@ -91,11 +92,17 @@ try {
   ].join("\n"));
   await writeFile(validFile, "export function identity(value: string): string { return value; }\n");
 
-  const results = await eslint.lintFiles([invalidFile, invalidHookFile, validFile]);
+  await writeFile(nodeTestFile, [
+    'import { test } from "node:test";',
+    'test("registration is owned by the runner", () => {});',
+    'Promise.resolve("unhandled");',
+  ].join("\n"));
+  const results = await eslint.lintFiles([invalidFile, invalidHookFile, validFile, nodeTestFile]);
   const invalid = results.find((result) => result.filePath.endsWith("/invalid.ts"));
   const invalidHook = results.find((result) => result.filePath.endsWith("/invalid-hook.tsx"));
   const valid = results.find((result) => result.filePath.endsWith("/valid.ts"));
-  assert.ok(invalid && invalidHook && valid);
+  const nodeTest = results.find((result) => result.filePath.endsWith("/registration.test.ts"));
+  assert.ok(invalid && invalidHook && valid && nodeTest);
   for (const result of results) {
     assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
   }
@@ -108,6 +115,11 @@ try {
     assert.ok(diagnosedRules.has(rule), "Missing fixture diagnostic: " + rule);
   }
   assert.ok(invalidHook.messages.some((message) => message.ruleId === "react-hooks/rules-of-hooks"));
+  assert.deepEqual(
+    nodeTest.messages.filter((message) => message.ruleId === "@typescript-eslint/no-floating-promises").map((message) => message.line),
+    [3],
+    "Only the Node test registration call may float",
+  );
   assert.equal(valid.errorCount, 0, JSON.stringify(valid.messages));
   assert.equal(valid.warningCount, 0, JSON.stringify(valid.messages));
 } finally {

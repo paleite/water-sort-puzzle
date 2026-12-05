@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import { createCanonicalBoardKey } from "../domain/board";
 import { applyMove } from "../domain/moves";
@@ -34,5 +34,5 @@ test("hint search can join an existing canonical policy state", () => {
   const joined = applyMove(board, {sourceVialIndex: 0, destinationVialIndex: 1}, 4).nextBoard;
   const outcome = searchForHintPath(board, 4, new Set([createCanonicalBoardKey(joined)]), 100);
   assert.equal(outcome.status, "found");
-  if (outcome.status === "found") assert.equal(outcome.moves.length, 1);
+  assert.equal(outcome.moves.length, 1);
 });

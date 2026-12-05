@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "node:test";
 
 import { COLOR_IDS } from "../domain/colors";
 import { DEFAULT_APPEARANCE, readAppearance } from "./appearance";

@@ -198,6 +198,17 @@ export default defineConfig([
     },
   },
   {
+    name: "tests/node-runner-registration",
+    files: ["**/*.{test,spec}.{ts,tsx,mts,cts}"],
+    rules: {
+      // The Node test runner owns test completion and failure reporting; other promises still require handling.
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        { allowForKnownSafeCalls: [{ from: "package", name: "test", package: "node:test" }] },
+      ],
+    },
+  },
+  {
     name: "tooling/type-boundaries",
     files: toolingFiles,
     rules: {
