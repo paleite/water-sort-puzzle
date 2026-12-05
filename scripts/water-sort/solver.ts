@@ -73,7 +73,8 @@ class MinHeap {
     if (this.values.length === 0) return first;
     this.values[0] = last;
     let index = 0;
-    while (true) {
+    // Sift down until neither child has higher priority.
+    for (;;) {
       const left = index * 2 + 1;
       const right = left + 1;
       let smallest = index;

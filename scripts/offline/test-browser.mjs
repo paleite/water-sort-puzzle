@@ -1,15 +1,15 @@
-/* global document, fetch, localStorage, navigator, performance, process, console, URL */
+/* global document, localStorage */
 
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
+import { extname, resolve as resolvePath, sep } from "node:path";
 import { createRequire } from "node:module";
 
 const loadPackage = createRequire(import.meta.url);
 const { chromium, firefox, webkit } = loadPackage(process.env.PLAYWRIGHT_PACKAGE ?? "playwright");
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const output = resolve("out");
+const output = resolvePath("out");
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -44,7 +44,7 @@ const server = createServer(async (request, response) => {
     return;
   }
   const relative = decodeURIComponent(url.pathname.slice(basePath.length + 1));
-  const filename = resolve(output, relative === "" ? "index.html" : relative);
+  const filename = resolvePath(output, relative === "" ? "index.html" : relative);
   if (!filename.startsWith(output + sep)) {
     response.writeHead(403).end();
     return;
@@ -66,7 +66,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(404).end();
   }
 });
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const root = `http://127.0.0.1:${server.address().port}${basePath}/`;
 const storageKey = "water-sort:progress:v1";
 
@@ -380,5 +380,5 @@ try {
     await exercise(browsers[browserName]);
   }
 } finally {
-  await new Promise((done, reject) => server.close((error) => error ? reject(error) : done()));
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 }

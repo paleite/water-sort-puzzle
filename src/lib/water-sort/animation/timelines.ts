@@ -1,4 +1,4 @@
-import gsap from "gsap";
+import { gsap } from "gsap";
 
 import type {AppliedMove} from "../domain/types";
 import {getDestinationImpactXNormalized, type PourGeometry} from "./pour-geometry";

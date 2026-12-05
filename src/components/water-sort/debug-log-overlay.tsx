@@ -29,8 +29,14 @@ export function DebugLogOverlay({
   }, [collapsed, entries]);
 
   const copyLogs = (): void => {
-    if (typeof navigator === "undefined" || navigator.clipboard === undefined) return;
-    void navigator.clipboard.writeText(entries.join("\n"));
+    if (typeof navigator === "undefined") return;
+    // Clipboard access is optional in insecure browser contexts despite the DOM declaration.
+    const browserNavigator: { clipboard?: Clipboard } = navigator;
+    const clipboard = browserNavigator.clipboard;
+    if (clipboard === undefined) return;
+    void clipboard.writeText(entries.join("\n")).catch((error: unknown) => {
+      console.warn("Unable to copy debug logs.", error);
+    });
   };
 
   return (

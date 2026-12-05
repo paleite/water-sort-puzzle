@@ -1,6 +1,6 @@
 "use client";
 
-import gsap from "gsap";
+import { gsap } from "gsap";
 import {
   useCallback,
   useLayoutEffect,
@@ -417,7 +417,7 @@ export function AnimationDebugLab() {
                   presentation.timeline.play();
                 }}
               >Play</button>
-              <button type="button" onClick={() => presentationRef.current?.timeline.pause()}>
+              <button type="button" onClick={() => { presentationRef.current?.timeline.pause(); }}>
                 Pause
               </button>
               <button

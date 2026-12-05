@@ -25,7 +25,7 @@ export function HomeScreen() {
     setContinueLevelId(
       requested !== null && isLevelId(requested)
         ? requested
-        : (LEVEL_IDS[0] ?? null),
+        : LEVEL_IDS[0],
     );
   }, []);
 

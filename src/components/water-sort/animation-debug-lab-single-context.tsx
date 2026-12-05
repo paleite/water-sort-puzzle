@@ -293,7 +293,7 @@ export function AnimationDebugLabSingleContext() {
               >
                 Play
               </button>
-              <button type="button" onClick={() => presentationRef.current?.timeline.pause()}>
+              <button type="button" onClick={() => { presentationRef.current?.timeline.pause(); }}>
                 Pause
               </button>
               <button

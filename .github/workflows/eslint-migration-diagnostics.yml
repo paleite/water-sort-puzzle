@@ -17,24 +17,36 @@ jobs:
         with:
           node-version-file: ".nvmrc"
       - run: corepack enable
-      # Temporary diagnostic only. The normal PR gate still requires the committed lockfile.
-      - name: Resolve lockfile
-        run: pnpm install --lockfile-only --no-frozen-lockfile
-      - name: Report lockfile patch
-        run: |
-          echo 'LOCKFILE_PATCH_START'
-          git diff --no-color -- pnpm-lock.yaml
-          echo 'LOCKFILE_PATCH_END'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: eslint-migration-lockfile
-          path: pnpm-lock.yaml
-      - name: Install resolved dependencies
-        id: install
+      - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: Generate targeted ESLint fixes
+        run: |
+          node --input-type=module <<'JS'
+          import { ESLint } from "eslint";
+          const rules = new Set([
+            "@typescript-eslint/consistent-type-definitions",
+            "@typescript-eslint/consistent-type-imports",
+            "simple-import-sort/imports",
+            "simple-import-sort/exports",
+            "unused-imports/no-unused-imports",
+            "object-shorthand",
+          ]);
+          const eslint = new ESLint({ fix: (message) => rules.has(message.ruleId) });
+          const results = await eslint.lintFiles(["."]);
+          await ESLint.outputFixes(results);
+          JS
+          echo 'SOURCE_PATCH_START'
+          git diff --no-color -- src scripts eslint.config.mjs next.config.ts postcss.config.mjs
+          echo 'SOURCE_PATCH_END'
       - name: Verify policy fixtures
-        if: always() && steps.install.outcome == 'success'
+        if: always()
         run: pnpm lint:policy
       - name: Collect source diagnostics
-        if: always() && steps.install.outcome == 'success'
+        if: always()
         run: pnpm exec eslint .
+      - name: Verify typecheck
+        if: always()
+        run: pnpm typecheck
+      - name: Verify unit tests
+        if: always()
+        run: pnpm test:unit

@@ -1,7 +1,7 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { gsap } from "gsap";
 import {
   useCallback,
   useEffect,
@@ -604,7 +604,7 @@ export function GameBoard({
           ease: "power2.in",
         });
 
-      cleanup = () => timeline.kill();
+      cleanup = () => { timeline.kill(); };
     } else if (phase === "presentingRestart") {
       appendDebugLog("RESTART");
       const motion = {alpha: 0.45, scale: 0.985};
@@ -628,7 +628,7 @@ export function GameBoard({
         ease: "power2.out",
       });
 
-      cleanup = () => timeline.kill();
+      cleanup = () => { timeline.kill(); };
     } else {
       renderLatestRef.current();
     }

@@ -95,10 +95,6 @@ function deterministicUnit(seed: number): number {
 
 function traceLiquidPolygon(graphics: Graphics): Graphics {
   const [firstPoint, ...remainingPoints] = DEFAULT_VIAL_SKIN.liquidPolygon;
-  if (firstPoint === undefined) {
-    throw new Error("Default vial skin must define a liquid polygon.");
-  }
-
   graphics.moveTo(firstPoint.x, firstPoint.y);
   for (const point of remainingPoints) {
     graphics.lineTo(point.x, point.y);
@@ -239,6 +235,11 @@ export class PixiBoardRenderer {
     this.canvasHost = canvasHost;
   }
 
+  // Destruction may be requested while either initialization await is pending.
+  private hasDestroyRequest(): boolean {
+    return this.destroyRequested;
+  }
+
   async initialize(): Promise<void> {
     if (this.initializationState !== "idle") return;
     this.initializationState = "initializing";
@@ -254,7 +255,7 @@ export class PixiBoardRenderer {
       resizeTo: this.boardElement,
     });
 
-    if (this.destroyRequested) {
+    if (this.hasDestroyRequest()) {
       this.destroyApplication();
       return;
     }
@@ -268,7 +269,7 @@ export class PixiBoardRenderer {
     }
     this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (this.destroyRequested) {
+    if (this.hasDestroyRequest()) {
       this.destroyApplication();
       return;
     }
