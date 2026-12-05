@@ -1,17 +1,17 @@
 import {
   BACKGROUND_STORAGE_KEY,
   DEFAULT_GAME_BACKGROUND_ID,
-  isGameBackgroundId,
   type GameBackgroundId,
+  isGameBackgroundId,
 } from "./backgrounds";
 import {
   DEFAULT_LIQUID_PALETTE_ID,
   isLiquidPaletteId,
-  PALETTE_STORAGE_KEY,
   type LiquidPaletteId,
+  PALETTE_STORAGE_KEY,
 } from "./palette";
 
-export interface Appearance {
+export type Appearance = {
   paletteId: LiquidPaletteId;
   backgroundId: GameBackgroundId;
 }

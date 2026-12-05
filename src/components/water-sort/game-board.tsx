@@ -3,12 +3,12 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import {
+  type MutableRefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type MutableRefObject,
 } from "react";
 
 import type { GamePhase } from "@/hooks/use-water-sort-game";
@@ -31,10 +31,10 @@ import { applyPresentationMoveToBoard } from "@/lib/water-sort/presentation/visu
 import { measureVialAnchors } from "@/lib/water-sort/rendering/dom-anchors";
 import { PixiBoardRenderer } from "@/lib/water-sort/rendering/pixi-board-renderer";
 import {
+  type BoardRenderState,
   buildConcurrentPourBoardRenderState,
   buildGhostHintRenderState,
   buildStaticBoardRenderState,
-  type BoardRenderState,
   type ConcurrentPourPresentation,
   type VialAnchor,
 } from "@/lib/water-sort/rendering/render-state";
@@ -45,7 +45,7 @@ import styles from "./water-sort.module.css";
 
 type TransientStateBuilder = (anchors: readonly VialAnchor[]) => BoardRenderState;
 
-interface PresentationRuntime {
+type PresentationRuntime = {
   id: number;
   geometry: ReturnType<typeof calculatePourGeometry>;
   presentation: PourPresentation;

@@ -6,27 +6,27 @@ import { applyMove } from "../../src/lib/water-sort/domain/moves";
 import { isSolved } from "../../src/lib/water-sort/domain/solved";
 import type { Board, Move } from "../../src/lib/water-sort/domain/types";
 
-interface SearchNode {
+type SearchNode = {
   board: Board;
   costSoFar: number;
   parentNodeIndex: number | null;
   previousMove: Move | null;
 }
 
-interface QueueEntry {
+type QueueEntry = {
   nodeIndex: number;
   estimatedTotalCost: number;
   insertionOrder: number;
 }
 
-export interface SolverResult {
+export type SolverResult = {
   solution: readonly Move[];
   exploredStateCount: number;
   maximumBranchingFactor: number;
   elapsedMilliseconds: number;
 }
 
-export interface SolverLimits {
+export type SolverLimits = {
   maxExploredStates: number;
   maxElapsedMilliseconds: number;
 }

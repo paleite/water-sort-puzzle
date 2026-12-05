@@ -1,4 +1,4 @@
-export interface RuntimeErrorNotice {
+export type RuntimeErrorNotice = {
   source: string;
   message: string;
 }

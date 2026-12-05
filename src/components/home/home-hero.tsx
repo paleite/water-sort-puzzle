@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import styles from "@/components/water-sort/water-sort.module.css";
 import { calculatePourGeometry } from "@/lib/water-sort/animation/pour-geometry";
 import {
   createPourTimeline,
@@ -18,8 +19,6 @@ import {
   buildPourBoardRenderState,
   buildStaticBoardRenderState,
 } from "@/lib/water-sort/rendering/render-state";
-
-import styles from "@/components/water-sort/water-sort.module.css";
 
 const CAPACITY = 4;
 const INITIAL_BOARD: Board = [
@@ -191,7 +190,7 @@ export function HomeHero({ paletteId }: { paletteId: LiquidPaletteId }) {
           "@/lib/water-sort/rendering/pixi-board-renderer"
         );
         if (hasBeenDisposed()) return;
-        const activeRenderer = new Renderer({ boardElement: boardElement, canvasHost: canvasHost });
+        const activeRenderer = new Renderer({ boardElement, canvasHost });
         renderer = activeRenderer;
         applyLiquidPalette(paletteId);
         if (hasBeenDisposed()) return;

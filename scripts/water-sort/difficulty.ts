@@ -13,7 +13,7 @@ const REFERENCE = {
   },
 } as const;
 
-export interface DifficultyInputs {
+export type DifficultyInputs = {
   optimalMoveCount: number;
   exploredStateCount: number;
 }

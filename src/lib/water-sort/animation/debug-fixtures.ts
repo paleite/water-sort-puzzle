@@ -1,8 +1,8 @@
-import type { AppliedMove, Board, Move } from "../domain/types";
 import { applyMove } from "../domain/moves";
+import type { AppliedMove, Board, Move } from "../domain/types";
 import { GAME_TIMING } from "./timing";
 
-export interface AnimationDebugScenario {
+export type AnimationDebugScenario = {
   id: string;
   title: string;
   description: string;
@@ -13,7 +13,7 @@ export interface AnimationDebugScenario {
   settledBoard: Board;
 }
 
-export interface PourDebugCheckpoint {
+export type PourDebugCheckpoint = {
   id: string;
   label: string;
   timeSeconds: number;

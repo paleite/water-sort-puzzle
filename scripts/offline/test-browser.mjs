@@ -1,10 +1,10 @@
 /* global document, localStorage */
 
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve as resolvePath, sep } from "node:path";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
+import { extname, resolve as resolvePath, sep } from "node:path";
 
 const loadPackage = createRequire(import.meta.url);
 const { chromium, firefox, webkit } = loadPackage(process.env.PLAYWRIGHT_PACKAGE ?? "playwright");

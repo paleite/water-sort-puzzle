@@ -1,15 +1,15 @@
 "use client";
 
-import { AppLink } from "@/components/app/app-navigation";
 import { useEffect, useState } from "react";
 
+import { AppLink } from "@/components/app/app-navigation";
 import { Button } from "@/components/ui/button";
+import styles from "@/components/water-sort/water-sort.module.css";
 import { isLevelId, LEVEL_IDS } from "@/lib/water-sort/levels/load-level";
 import { loadProgress } from "@/lib/water-sort/persistence/progress";
 import { DEFAULT_APPEARANCE, loadAppearance } from "@/lib/water-sort/presentation/appearance";
 import { getGameBackground } from "@/lib/water-sort/presentation/backgrounds";
 
-import styles from "@/components/water-sort/water-sort.module.css";
 import { HomeHero } from "./home-hero";
 
 export function HomeScreen() {

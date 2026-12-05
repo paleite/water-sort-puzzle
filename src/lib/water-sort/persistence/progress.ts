@@ -41,12 +41,12 @@ const PersistedProgressSchema = z.object({
   savedGame: SavedGameSchema.nullable(),
 });
 
-export interface SavedGame {
+export type SavedGame = {
   levelId: string;
   board: Board;
   history: readonly AppliedTurn[];
 }
-export interface PersistedProgress {
+export type PersistedProgress = {
   version: 1;
   currentLevelId: string | null;
   completedLevelIds: readonly string[];

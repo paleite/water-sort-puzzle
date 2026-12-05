@@ -1,9 +1,9 @@
 /// <reference lib="webworker" />
 
 import type { Board } from "../domain/types";
-import { searchForFunctionalExhaustion, type ExhaustionSearchResult } from "./functional-exhaustion";
+import { type ExhaustionSearchResult,searchForFunctionalExhaustion } from "./functional-exhaustion";
 
-export interface ExhaustionWorkerRequest {
+export type ExhaustionWorkerRequest = {
   requestId: number;
   boardKey: string;
   board: Board;

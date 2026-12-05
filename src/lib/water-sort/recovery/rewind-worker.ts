@@ -3,7 +3,7 @@
 import type { Board } from "../domain/types";
 import { findLastSolvableHistoryIndex, type RewindSearchResult } from "./rewind-search";
 
-export interface RewindWorkerRequest {
+export type RewindWorkerRequest = {
   requestId: number;
   historyBoards: readonly Board[];
   capacity: number;

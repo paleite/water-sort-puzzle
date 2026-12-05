@@ -1,3 +1,5 @@
+import type {
+  Texture} from "pixi.js";
 import {
   Application,
   Assets,
@@ -7,7 +9,6 @@ import {
   MeshGeometry,
   Shader,
   Sprite,
-  Texture,
   UniformGroup,
 } from "pixi.js";
 
@@ -29,15 +30,15 @@ import {DEFAULT_VIAL_SKIN} from "../presentation/vial-skins";
 import {advanceGelSettling, createGelSettlingState, type GelSettlingState} from "./gel-settling";
 import {getStreamGlitterFlecks} from "./glitter-effects";
 import {calculateLiquidProjectionGeometry, DEFAULT_LIQUID_PROJECTION_POLYGON} from "./liquid-projection";
+import {liquidFragmentShader, liquidVertexShader} from "./liquid-shader";
 import type {
   BoardRenderState,
   PourStreamRenderState,
   VialRenderState,
 } from "./render-state";
-import {liquidFragmentShader, liquidVertexShader} from "./liquid-shader";
 import {getImpactRippleSample, getStreamParticleSamples} from "./stream-particles";
 
-interface VialVisual {
+type VialVisual = {
   liquidContainer: Container;
   artworkContainer: Container;
   movingContainer: Container;
@@ -48,12 +49,12 @@ interface VialVisual {
   gelReceiving: boolean;
 }
 
-interface Point {
+type Point = {
   x: number;
   y: number;
 }
 
-interface StreamCurve {
+type StreamCurve = {
   source: Point;
   control: Point;
   destination: Point;

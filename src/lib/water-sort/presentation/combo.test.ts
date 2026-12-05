@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { applyMove } from "../domain/moves";
 import type { Board } from "../domain/types";
-import { ComboTracker, comboFontSizePixels, isComboEligible } from "./combo";
+import { comboFontSizePixels, ComboTracker, isComboEligible } from "./combo";
 
 const board: Board = [
   ["coral", "sky"], ["sky"], ["cocoa", "coral"], [],

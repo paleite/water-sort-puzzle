@@ -11,8 +11,8 @@ import {
 
 import {
   ANIMATION_DEBUG_SCENARIOS,
-  POUR_DEBUG_CHECKPOINTS,
   type AnimationDebugScenario,
+  POUR_DEBUG_CHECKPOINTS,
 } from "@/lib/water-sort/animation/debug-fixtures";
 import { calculatePourGeometry } from "@/lib/water-sort/animation/pour-geometry";
 import {
@@ -29,10 +29,10 @@ import {
   buildStaticBoardRenderState,
 } from "@/lib/water-sort/rendering/render-state";
 
-import { VialSlotButton } from "./vial-slot-button";
 import debugStyles from "./animation-debug.module.css";
+import { VialSlotButton } from "./vial-slot-button";
 
-interface PourStageProps {
+type PourStageProps = {
   scenario: AnimationDebugScenario;
   initialTimeSeconds: number;
   committed?: boolean;

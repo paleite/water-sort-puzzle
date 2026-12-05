@@ -8,13 +8,13 @@ import type { ColorId } from "../../src/lib/water-sort/domain/colors";
 import type { Board } from "../../src/lib/water-sort/domain/types";
 import { solveWithAStar, verifySolution } from "./solver";
 
-interface RawLevel {
+type RawLevel = {
   id: string;
   capacity: number;
   vials: ColorId[][];
   development?: {optimalMoveCount?: number};
 }
-interface Manifest {
+type Manifest = {
   levels: Array<{id: string}>;
 }
 

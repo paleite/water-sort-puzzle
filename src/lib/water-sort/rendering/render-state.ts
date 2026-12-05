@@ -1,25 +1,25 @@
-import {getDestinationImpactXNormalized} from "../animation/pour-geometry";
 import type {PourGeometry} from "../animation/pour-geometry";
-import type {PourPresentationSnapshot} from "../animation/timelines";
+import {getDestinationImpactXNormalized} from "../animation/pour-geometry";
 import {getPourVisualPhase} from "../animation/pour-visuals";
+import type {PourPresentationSnapshot} from "../animation/timelines";
 import type {ColorId} from "../domain/colors";
 import type {AppliedMove, Board} from "../domain/types";
 
-export interface VialAnchor {x: number; y: number; width: number; height: number}
-export interface LiquidBandRenderState {color: ColorId; volume: number}
-export interface LiquidSurfaceRenderState {freeSurfaceAngleDegrees: number; curvatureAmplitude: number; waveSamples: readonly number[]; activity: number}
+export type VialAnchor = {x: number; y: number; width: number; height: number}
+export type LiquidBandRenderState = {color: ColorId; volume: number}
+export type LiquidSurfaceRenderState = {freeSurfaceAngleDegrees: number; curvatureAmplitude: number; waveSamples: readonly number[]; activity: number}
 export type VialPivot = "center" | "left-mouth" | "right-mouth";
-export interface VialRenderState {
+export type VialRenderState = {
   vialIndex: number; anchor: VialAnchor; translationX: number; translationY: number; rotationDegrees: number;
   scale: number; scaleX?: number; scaleY?: number; alpha: number; selectionOffsetY: number; pivot: VialPivot; bands: readonly LiquidBandRenderState[]; surface: LiquidSurfaceRenderState;
 }
-export interface PourStreamRenderState {
+export type PourStreamRenderState = {
   color: ColorId; opacity: number; timeSeconds: number; sourceVialIndex: number; destinationVialIndex: number; direction: "left" | "right";
   destinationFill: number; impactXNormalized: number; widthScale: number; surfaceActivity: number; flowProgress: number;
   splashProgress: number; splashOpacity: number; terminalDropletProgress: number; terminalDropletOpacity: number; visualSeed: number;
 }
-export interface BoardRenderState {capacity: number; vials: readonly VialRenderState[]; streams: readonly PourStreamRenderState[]; boardAlpha: number; boardScale: number; debugGeometry: boolean}
-export interface ConcurrentPourPresentation {move: AppliedMove; geometry: PourGeometry; presentation: PourPresentationSnapshot; started: boolean; contentCommitted: boolean}
+export type BoardRenderState = {capacity: number; vials: readonly VialRenderState[]; streams: readonly PourStreamRenderState[]; boardAlpha: number; boardScale: number; debugGeometry: boolean}
+export type ConcurrentPourPresentation = {move: AppliedMove; geometry: PourGeometry; presentation: PourPresentationSnapshot; started: boolean; contentCommitted: boolean}
 function clamp(value: number, minimum: number, maximum: number): number {return Math.max(minimum, Math.min(maximum, value));}
 function staticBands(vial: readonly ColorId[]): LiquidBandRenderState[] {return vial.map((color) => ({color, volume: 1}));}
 function emptySurface(): LiquidSurfaceRenderState {return {freeSurfaceAngleDegrees: 0, curvatureAmplitude: 0, waveSamples: [], activity: 0};}

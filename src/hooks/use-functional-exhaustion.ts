@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
-
-import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
-import type { Board } from "@/lib/water-sort/domain/types";
-import { createRunLayoutKey, shouldSearchForExhaustion } from "@/lib/water-sort/deadlock/functional-exhaustion";
 import type {
   ExhaustionWorkerRequest,
   ExhaustionWorkerResponse,
 } from "@/lib/water-sort/deadlock/exhaustion-worker";
+import { createRunLayoutKey, shouldSearchForExhaustion } from "@/lib/water-sort/deadlock/functional-exhaustion";
+import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
+import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
+import type { Board } from "@/lib/water-sort/domain/types";
 
 type DetectionStatus = "exhausted" | "playable" | "unknown";
 type GamePhase = "idle" | "sourceSelected" | "presentingUndo" | "presentingRestart" | "completed";

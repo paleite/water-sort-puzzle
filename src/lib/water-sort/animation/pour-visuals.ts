@@ -1,6 +1,6 @@
 import {GAME_TIMING} from "./timing";
 
-export interface PourVisualPhase {
+export type PourVisualPhase = {
   transferProgress: number;
   streamStrength: number;
   streamWidthScale: number;

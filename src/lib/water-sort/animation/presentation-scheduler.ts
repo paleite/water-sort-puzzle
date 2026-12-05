@@ -1,11 +1,11 @@
 import type { AppliedMove } from "../domain/types";
 
-export interface QueuedMovePresentation {
+export type QueuedMovePresentation = {
   id: number;
   move: AppliedMove;
 }
 
-export interface PresentationRuntimeState {
+export type PresentationRuntimeState = {
   started: boolean;
   contentCommitted: boolean;
 }

@@ -1,8 +1,8 @@
-import React, { type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 
 import { comboFontSizePixels } from "@/lib/water-sort/presentation/combo";
 
-export interface ComboCelebration {
+export type ComboCelebration = {
   id: number;
   count: number;
   sequence: number;

@@ -12,8 +12,8 @@ import {
 
 import {
   ANIMATION_DEBUG_SCENARIOS,
-  POUR_DEBUG_CHECKPOINTS,
   type AnimationDebugScenario,
+  POUR_DEBUG_CHECKPOINTS,
 } from "@/lib/water-sort/animation/debug-fixtures";
 import {calculatePourGeometry, type PourGeometry} from "@/lib/water-sort/animation/pour-geometry";
 import {getPourVisualPhase} from "@/lib/water-sort/animation/pour-visuals";
@@ -37,7 +37,7 @@ import {VialSlotButton} from "./vial-slot-button";
 
 const PLAYBACK_RATES = [0.1, 0.25, 0.5, 1] as const;
 
-interface DebugPresentationController {
+type DebugPresentationController = {
   play(): void;
   pause(): void;
   seek(timeSeconds: number): void;
@@ -46,14 +46,14 @@ interface DebugPresentationController {
   getSnapshot(): PourPresentationSnapshot | null;
 }
 
-interface DebugPresentationRuntime {
+type DebugPresentationRuntime = {
   move: AppliedMove;
   geometry: PourGeometry;
   presentation: PourPresentation;
   snapshot: PourPresentationSnapshot;
 }
 
-interface PourStageProps {
+type PourStageProps = {
   scenario: AnimationDebugScenario;
   initialTimeSeconds: number;
   committed?: boolean;

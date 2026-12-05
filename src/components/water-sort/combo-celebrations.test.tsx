@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import {
   addComboCelebration,
-  ComboCelebrations,
   type ComboCelebration,
+  ComboCelebrations,
 } from "./combo-celebrations";
 
 const classes = {

@@ -12,9 +12,9 @@ export type PourBatchValidationResult =
   | {ok: true; batch: AppliedPourBatch}
   | {ok: false; reason: string};
 
-interface TransferDraft extends AppliedPourTransfer {
+type TransferDraft = {
   requestedAmount: number;
-}
+} & AppliedPourTransfer
 
 export function validateAndApplyPourBatch(
   board: Board,

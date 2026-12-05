@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { applyMove } from "../domain/moves";
-import { createPourTimeline, createVialSelectionTimeline } from "./timelines";
 import { getQueuedSameSourceSuccessor } from "./presentation-scheduler";
+import { createPourTimeline, createVialSelectionTimeline } from "./timelines";
 import { GAME_TIMING } from "./timing";
 
 test("pour duration is inferred from the latest animation endpoint", () => {

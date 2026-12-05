@@ -1,16 +1,15 @@
 "use client";
 
-import { AppLink } from "@/components/app/app-navigation";
 import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { AppLink } from "@/components/app/app-navigation";
 import { Button } from "@/components/ui/button";
+import styles from "@/components/water-sort/water-sort.module.css";
 import type { LevelId } from "@/lib/water-sort/levels/levels.generated";
 import { loadProgress } from "@/lib/water-sort/persistence/progress";
 
-import styles from "@/components/water-sort/water-sort.module.css";
-
-export interface LevelSelectEntry {
+export type LevelSelectEntry = {
   id: LevelId;
   optimalMoveCount: number;
   difficultyScore?: number;

@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
+
 import { format } from "prettier";
 
 import type { ColorId } from "../../src/lib/water-sort/domain/colors";
@@ -12,7 +13,7 @@ import {
 const DEFAULT_INPUT_DIRECTORY = "levels";
 const DEFAULT_OUTPUT_FILE = "src/lib/water-sort/levels/levels.generated.ts";
 
-interface RuntimeLevelSource {
+type RuntimeLevelSource = {
   id: string;
   capacity: number;
   board: ColorId[][];

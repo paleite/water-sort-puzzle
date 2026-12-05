@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { reportRuntimeError } from "@/lib/water-sort/diagnostics/report-error";
-
 import { createCanonicalBoardKey } from "@/lib/water-sort/domain/board";
 import type { Board, Move } from "@/lib/water-sort/domain/types";
 import {

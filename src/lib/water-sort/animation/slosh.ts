@@ -12,8 +12,8 @@ const DESTINATION_IMPACT_FORCE = 210;
 const MAX_SOURCE_WORLD_ANGLE_DEGREES = 14;
 const MAX_DESTINATION_DISPLACEMENT = 6.5;
 
-export interface SourceMotionSnapshot {x: number; y: number; rotationDegrees: number}
-export interface LiquidSimulationSnapshot {
+export type SourceMotionSnapshot = {x: number; y: number; rotationDegrees: number}
+export type LiquidSimulationSnapshot = {
   timeSeconds: number;
   sourceWorldAngleDegrees: number;
   sourceLocalAngleDegrees: number;
@@ -22,7 +22,7 @@ export interface LiquidSimulationSnapshot {
   destinationMaximumDisplacement: number;
   destinationDisplacements: readonly number[];
 }
-export interface LiquidSimulation {
+export type LiquidSimulation = {
   update(timeSeconds: number): void;
   reset(): void;
   finish(): void;

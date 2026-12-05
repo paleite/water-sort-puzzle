@@ -5,7 +5,7 @@ import { COLOR_IDS } from "../domain/colors";
 import { DEFAULT_APPEARANCE, readAppearance } from "./appearance";
 import { DEFAULT_GAME_BACKGROUND_ID, GAME_BACKGROUNDS } from "./backgrounds";
 import { LIQUID_PATTERN_IDS } from "./liquid-patterns";
-import { DEFAULT_LIQUID_PALETTE_ID, LIQUID_COLORS, LIQUID_PALETTES, getLiquidPalette } from "./palette";
+import { DEFAULT_LIQUID_PALETTE_ID, getLiquidPalette,LIQUID_COLORS, LIQUID_PALETTES } from "./palette";
 import { CLASSIC_VIAL_SKIN, DEFAULT_VIAL_SKIN } from "./vial-skins";
 
 test("all twelve liquid colors retain unique patterns", () => {

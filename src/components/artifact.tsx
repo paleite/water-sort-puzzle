@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+
 import { AppNavigation } from "@/components/app/app-navigation";
-import { RuntimeErrors } from "@/components/app/runtime-errors";
 import { OfflineStatus } from "@/components/app/offline-status";
+import { RuntimeErrors } from "@/components/app/runtime-errors";
 import { HomeScreen } from "@/components/home/home-screen";
 import { LevelSelect } from "@/components/level-select/level-select";
 import { GameScreen } from "@/components/water-sort/game-screen";
 import { LEVEL_INDEX } from "@/lib/water-sort/levels/levels.generated";
-import { getAppHref, readAppLocation, type AppDestination } from "@/lib/water-sort/navigation/app-location";
+import { type AppDestination,getAppHref, readAppLocation } from "@/lib/water-sort/navigation/app-location";
 
 export default function Artifact() {
   const [destination, setDestination] = useState<AppDestination | null>(null);
