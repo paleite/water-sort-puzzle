@@ -72,6 +72,7 @@ try {
   const invalidHookFile = join(fixtureDirectory, "invalid-hook.tsx");
   const validFile = join(fixtureDirectory, "valid.ts");
   const nodeTestFile = join(fixtureDirectory, "registration.test.ts");
+  const invalidAliasFile = join(fixtureDirectory, "invalid-alias.ts");
 
   await writeFile(invalidFile, [
     'import { readFile } from "node:fs/promises";',
@@ -90,19 +91,24 @@ try {
     '  return null;',
     '}',
   ].join("\n"));
-  await writeFile(validFile, "export function identity(value: string): string { return value; }\n");
+  await writeFile(validFile, [
+    'import { isLevelId } from "@/lib/water-sort/levels/load-level";',
+    'export function checkLevel(value: string): boolean { return isLevelId(value); }',
+  ].join("\n"));
+  await writeFile(invalidAliasFile, 'export { missing } from "@/lib/lint-policy-does-not-exist";\n');
 
   await writeFile(nodeTestFile, [
     'import { test } from "node:test";',
     'test("registration is owned by the runner", () => {});',
     'Promise.resolve("unhandled");',
   ].join("\n"));
-  const results = await eslint.lintFiles([invalidFile, invalidHookFile, validFile, nodeTestFile]);
+  const results = await eslint.lintFiles([invalidFile, invalidHookFile, validFile, nodeTestFile, invalidAliasFile]);
   const invalid = results.find((result) => result.filePath.endsWith("/invalid.ts"));
   const invalidHook = results.find((result) => result.filePath.endsWith("/invalid-hook.tsx"));
   const valid = results.find((result) => result.filePath.endsWith("/valid.ts"));
   const nodeTest = results.find((result) => result.filePath.endsWith("/registration.test.ts"));
-  assert.ok(invalid && invalidHook && valid && nodeTest);
+  const invalidAlias = results.find((result) => result.filePath.endsWith("/invalid-alias.ts"));
+  assert.ok(invalid && invalidHook && valid && nodeTest && invalidAlias);
   for (const result of results) {
     assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
   }
@@ -120,6 +126,7 @@ try {
     [3],
     "Only the Node test registration call may float",
   );
+  assert.ok(invalidAlias.messages.some((message) => message.ruleId === "import-x/no-unresolved"));
   assert.equal(valid.errorCount, 0, JSON.stringify(valid.messages));
   assert.equal(valid.warningCount, 0, JSON.stringify(valid.messages));
 } finally {

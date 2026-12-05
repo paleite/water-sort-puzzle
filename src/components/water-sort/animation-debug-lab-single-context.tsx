@@ -50,6 +50,13 @@ export function AnimationDebugLabSingleContext() {
   const presentationRef = useRef<PourPresentation | null>(null);
   const rendererRef = useRef<PixiBoardRenderer | null>(null);
   const latestSnapshotRef = useRef<PourPresentationSnapshot | null>(null);
+  const playbackRateRef = useRef(playbackRate);
+
+  // Rate changes must not restart the selected scenario or recreate the renderer.
+  useLayoutEffect(() => {
+    playbackRateRef.current = playbackRate;
+    presentationRef.current?.setPlaybackRate(playbackRate);
+  }, [playbackRate]);
 
   const selectedScenario = useMemo(
     () => ANIMATION_DEBUG_SCENARIOS.find((scenario) => scenario.id === selectedScenarioId)
@@ -131,7 +138,7 @@ export function AnimationDebugLabSingleContext() {
     });
 
     presentationRef.current = presentation;
-    presentation.setPlaybackRate(playbackRate);
+    presentation.setPlaybackRate(playbackRateRef.current);
     presentation.seek(0);
 
     let scheduledFrame = 0;
@@ -181,10 +188,6 @@ export function AnimationDebugLabSingleContext() {
       if (rendererRef.current === renderer) rendererRef.current = null;
     };
   }, [selectedScenario, showGeometryGuides]);
-
-  useEffect(() => {
-    presentationRef.current?.setPlaybackRate(playbackRate);
-  }, [playbackRate]);
 
   const seek = useCallback((timeSeconds: number): void => {
     const presentation = presentationRef.current;

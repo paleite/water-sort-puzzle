@@ -11,7 +11,7 @@ import { GameScreen } from "@/components/water-sort/game-screen";
 import { LEVEL_INDEX } from "@/lib/water-sort/levels/levels.generated";
 import { type AppDestination,getAppHref, readAppLocation } from "@/lib/water-sort/navigation/app-location";
 
-export default function Artifact() {
+export function Artifact() {
   const [destination, setDestination] = useState<AppDestination | null>(null);
 
   useEffect(() => {

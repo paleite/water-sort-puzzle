@@ -3,7 +3,6 @@
 import { gsap } from "gsap";
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -113,6 +112,15 @@ function PourStage({
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const vialRefs = useRef(new Map<number, HTMLButtonElement>());
   const runtimesRef = useRef<DebugPresentationRuntime[]>([]);
+  const playbackRateRef = useRef(playbackRate);
+
+  // Rate changes update existing presentations without rebuilding their renderer.
+  useLayoutEffect(() => {
+    playbackRateRef.current = playbackRate;
+    for (const runtime of runtimesRef.current) {
+      runtime.presentation.setPlaybackRate(playbackRate);
+    }
+  }, [playbackRate]);
 
   useLayoutEffect(() => {
     const boardElement = boardRef.current;
@@ -220,7 +228,7 @@ function PourStage({
 
       runtimesRef.current = runtimes;
       const controller = createDebugController(runtimes);
-      controller.setPlaybackRate(playbackRate);
+      controller.setPlaybackRate(playbackRateRef.current);
       controller.seek(initialTimeSeconds);
       onPresentationReady?.(controller);
     } else {
@@ -250,12 +258,6 @@ function PourStage({
     onPresentationReady,
     scenario,
   ]);
-
-  useEffect(() => {
-    for (const runtime of runtimesRef.current) {
-      runtime.presentation.setPlaybackRate(playbackRate);
-    }
-  }, [playbackRate]);
 
   const displayBoard = committed ? scenario.settledBoard : scenario.initialBoard;
   const columnCount = Math.max(1, Math.min(displayBoard.length, 4));
@@ -288,11 +290,12 @@ function PourStage({
   );
 }
 
+const SELECTION_PREVIEW_BOARD: Board = [
+  ["amber", "violet"],
+  ["amber", "violet"],
+];
+
 function SelectionPreviewStage() {
-  const board: Board = [
-    ["amber", "violet"],
-    ["amber", "violet"],
-  ];
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const vialRefs = useRef(new Map<number, HTMLButtonElement>());
@@ -308,9 +311,9 @@ function SelectionPreviewStage() {
     });
 
     const render = (): void => {
-      const anchors = measureVialAnchors(boardElement, vialRefs.current, board.length);
+      const anchors = measureVialAnchors(boardElement, vialRefs.current, SELECTION_PREVIEW_BOARD.length);
       renderer.render(buildStaticBoardRenderState({
-        board,
+        board: SELECTION_PREVIEW_BOARD,
         anchors,
         selectedSourceVialIndex: 1,
         capacity: 4,
@@ -332,7 +335,7 @@ function SelectionPreviewStage() {
     <div ref={boardRef} className={debugStyles.selectionPreviewStage}>
       <div ref={canvasHostRef} className={debugStyles.pixiCanvasHost} aria-hidden="true" />
       <div className={debugStyles.selectionPreviewGrid}>
-        {board.map((vial, vialIndex) => (
+        {SELECTION_PREVIEW_BOARD.map((vial, vialIndex) => (
           <div key={vialIndex} className={debugStyles.selectionPreviewItem}>
             <span className={debugStyles.cardLabel}>{vialIndex === 0 ? "Resting" : "Selected"}</span>
             <VialSlotButton
@@ -421,10 +424,9 @@ export function AnimationDebugLabSafe() {
   const handlePresentationReady = useCallback((controller: DebugPresentationController | null): void => {
     controllerRef.current = controller;
     if (controller === null) return;
-    controller.setPlaybackRate(playbackRate);
     controller.seek(requestedTimeRef.current);
     setSnapshot(controller.getSnapshot());
-  }, [playbackRate]);
+  }, []);
 
   const handleFrame = useCallback((nextSnapshot: PourPresentationSnapshot): void => {
     setSnapshot(nextSnapshot);
@@ -440,10 +442,6 @@ export function AnimationDebugLabSafe() {
     controller.seek(clamped);
     setSnapshot(controller.getSnapshot());
   }, []);
-
-  useEffect(() => {
-    controllerRef.current?.setPlaybackRate(playbackRate);
-  }, [playbackRate]);
 
   if (selectedScenario === undefined || selectedCheckpoint === undefined) return null;
 

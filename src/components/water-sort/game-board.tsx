@@ -275,11 +275,12 @@ export function GameBoard({
   renderLatestRef.current = renderLatest;
 
   useEffect(() => {
+    const selectionDeformations = selectionDeformationsRef.current;
     const previouslySelected = previousSelectedVialIndexRef.current;
     previousSelectedVialIndexRef.current = selectedSourceVialIndex;
 
     if (previouslySelected === selectedSourceVialIndex || activePresentations.length > 0) {
-      selectionDeformationsRef.current.clear();
+      selectionDeformations.clear();
       return;
     }
 
@@ -287,11 +288,11 @@ export function GameBoard({
     if (vialIndex === null) return;
     const timeline = createVialSelectionTimeline({
       onFrame: (deformation) => {
-        selectionDeformationsRef.current.set(vialIndex, deformation);
+        selectionDeformations.set(vialIndex, deformation);
         renderLatestRef.current();
       },
       onComplete: () => {
-        selectionDeformationsRef.current.delete(vialIndex);
+        selectionDeformations.delete(vialIndex);
         renderLatestRef.current();
       },
     });
@@ -299,7 +300,7 @@ export function GameBoard({
 
     return () => {
       timeline.kill();
-      selectionDeformationsRef.current.delete(vialIndex);
+      selectionDeformations.delete(vialIndex);
     };
   }, [selectedSourceVialIndex, activePresentations.length]);
 

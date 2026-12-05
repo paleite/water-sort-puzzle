@@ -80,7 +80,8 @@ review checkpoint, not permission to suppress diagnostics.
 ## Conditional plugins not adopted
 
 The unit suite uses Node's test runner, not React Testing Library, Jest DOM or
-Vitest. The offline browser check uses Playwright as an isolated, standalone
+Vitest. The tsx invocation uses tsconfig.test.json to make the automatic React
+JSX transform explicit, matching the lint profile and Next's JSX runtime. The offline browser check uses Playwright as an isolated, standalone
 Node program, not the Playwright Test runner. Do not apply a runner-oriented
 recommended preset mechanically; re-evaluate curated browser API rules if
 the test architecture changes. Next owns HMR; react-refresh is not needed.
