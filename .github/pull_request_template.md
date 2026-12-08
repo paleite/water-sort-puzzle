@@ -66,9 +66,11 @@ VISUAL EVIDENCE AND SVG PROTOCOL
   actual visual behavior; distinguish illustrative graphics from captured evidence.
 - In repository documentation, embed the SVG via a relative Markdown image path.
   In the PR body, use an immutable, full-commit-SHA-pinned image URL so it continues
-  to show the reviewed version when the feature branch changes or disappears:
+  to show the reviewed version when the feature branch changes or disappears.
+  Because this repository is private, use GitHub blob URLs with `?raw=true` for
+  embedded images (not raw.githubusercontent.com URLs):
 
-  ![Meaningful description of what the diagram demonstrates](https://raw.githubusercontent.com/OWNER/REPOSITORY/FULL_COMMIT_SHA/docs/diagrams/example.svg)
+  ![Meaningful description of what the diagram demonstrates](https://github.com/OWNER/REPOSITORY/blob/FULL_COMMIT_SHA/docs/diagrams/example.svg?raw=true)
   [Diagram source](https://github.com/OWNER/REPOSITORY/blob/FULL_COMMIT_SHA/docs/diagrams/example.svg)
 
   Replace all example fields with actual values. Commit and push assets before
